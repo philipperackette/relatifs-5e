@@ -1,0 +1,1524 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nombres relatifs — s’entraîner</title>
+<style>
+  :root{
+    --ink:#221D35; --inksoft:#514765; --craie:#F1F5F9; --trait:#BEB4D2;
+    --bleu:#1F5A8C; --brique:#963329; --vert:#216346; --ocre:#7A4E0C;
+    --fond-accent:#DCE8F3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--craie);color:var(--ink);
+       font:17px/1.5 "Helvetica Neue",Arial,sans-serif;padding:14px;max-width:980px;margin-inline:auto}
+  .accueil{border-radius:14px;padding:18px 20px;margin:0 0 16px;color:#fff;
+           background:linear-gradient(115deg,#123A5E,#2470A8)}
+  h1{font-size:clamp(1.35rem,4vw,2rem);line-height:1.12;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+  .sous{font-size:.95rem;color:#F3F0FF;margin:0}
+  .progression{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px 24px;
+               align-items:center;background:#fff;border:1px solid var(--trait);border-radius:12px;
+               padding:11px 14px;margin:0 0 12px}
+  .reglages{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.92rem}
+  .reglages label{display:flex;gap:8px;align-items:center;font-weight:700}
+  #niveau{min-height:44px;max-width:100%;font-size:1rem}
+  .options-partie{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:6px}
+  .option-rapidite{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.92rem}
+  .option-rapidite input{width:1.05rem;height:1.05rem;accent-color:var(--bleu)}
+  .score-jeu{color:var(--bleu);font-weight:750}
+  .serie{min-width:0;font-size:.92rem}
+  .titre-serie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}
+  .titre-serie b{font-variant-numeric:tabular-nums;color:var(--bleu)}
+  progress{display:block;width:100%;height:.65rem;margin:5px 0 0;border:0;border-radius:20px;
+           background:var(--fond-accent);accent-color:var(--bleu);overflow:hidden}
+  progress::-webkit-progress-bar{background:var(--fond-accent);border-radius:20px}
+  progress::-webkit-progress-value{background:var(--bleu);border-radius:20px;transition:width .25s ease}
+  progress::-moz-progress-bar{background:var(--bleu);border-radius:20px}
+  .coupes{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1;margin:0;padding:0;list-style:none}
+  .coupe{padding:3px 9px;border:1px dashed var(--trait);border-radius:20px;color:var(--inksoft);font-size:.84rem}
+  .coupe.gagnee{border-style:solid;border-color:currentColor;font-weight:750}
+  .coupe[data-coupe="0"].gagnee{color:#743E24;background:#FAE8DB}
+  .coupe[data-coupe="1"].gagnee{color:#3E4F6A;background:#E9EDF7}
+  .coupe[data-coupe="2"].gagnee{color:#6D4A06;background:#FFF0CB}
+  .coupe:not(.gagnee) .icone-coupe{filter:grayscale(1);opacity:.64}
+  .coupe.etoiles.gagnee{color:#6D4A06;background:#FFF0CB}
+  .titre-coupes{grid-column:1/-1;margin:0 0 -4px;font-size:.84rem;color:var(--inksoft)}
+  .titre-coupes b{color:var(--ink)}
+  .record{color:var(--inksoft);font-weight:600}
+  .medailles{letter-spacing:-.1em;margin-left:2px}
+  .surprise{margin-top:12px;padding:10px 12px;border:1.5px dashed var(--bleu);border-radius:12px;background:var(--fond-accent);color:var(--ink);
+            animation:arrivee-surprise .5s ease-out both}
+  .surprise p{margin:.3em 0}
+  .titre-surprise{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;font-weight:750;color:var(--bleu)}
+  .note-carnet{font-size:.84rem;color:var(--inksoft)}
+  .surprise details,.carnet details{margin:.2em 0}
+  .surprise summary,.carnet summary{cursor:pointer;font-weight:650;color:var(--bleu);min-height:32px;display:list-item}
+  @keyframes arrivee-surprise{0%{opacity:0;transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
+  .rattrapage{color:var(--ink)}
+  .redescendre{margin-top:8px;font-size:.95rem}
+  .redescendre button{display:block;margin-top:6px}
+  .carnet{margin:10px 0 0;font-size:.95rem}
+  .carnet>summary{font-size:.92rem}
+  .carnet ul{list-style:none;margin:8px 0 0;padding:0}
+  .carnet li{padding:8px 0;border-top:1px solid var(--trait);line-height:1.45}
+  .gain{white-space:nowrap;color:var(--bleu);font-weight:750}
+  #bJoker:disabled{opacity:.64;cursor:default}
+  #bJoker:not(:disabled){background:var(--fond-accent);color:var(--ink);border-color:var(--bleu)}
+  .palier{margin-top:5px;color:var(--bleu);font-weight:750}
+  .celebration-coupe{display:grid;grid-template-columns:3rem minmax(0,1fr);align-items:center;gap:12px;
+                    margin-top:10px;padding:10px 12px;border:1px solid currentColor;border-radius:12px;
+                    color:#743E24;background:#FAE8DB}
+  .celebration-coupe[data-coupe-gagnee="Argent"]{color:#3E4F6A;background:#E9EDF7}
+  .celebration-coupe[data-coupe-gagnee="Or"]{color:#6D4A06;background:#FFF0CB}
+  .celebration-coupe strong,.suite-coupe{display:block}
+  .celebration-coupe strong{font-size:1.04rem}
+  .suite-coupe{font-size:.92rem;font-weight:600;line-height:1.35}
+  .coupe-animee{position:relative;display:grid;place-items:center;min-height:3rem;isolation:isolate;
+                font-size:2rem;line-height:1;animation:apparition-coupe .85s cubic-bezier(.15,.7,.25,1) both}
+  @keyframes apparition-coupe{
+    0%{opacity:0;transform:translateY(7px) scale(.5)}
+    52%{opacity:1;transform:translateY(-3px) scale(1.17)}
+    100%{opacity:1;transform:translateY(0) scale(1)}
+  }
+  @media(prefers-reduced-motion:reduce){.coupe-animee,.surprise{animation:none}progress::-webkit-progress-value{transition:none}}
+  .theme-mobile{display:none}
+  .aide-passage{font-size:.84rem;color:var(--inksoft);margin:7px 0 0}
+  .barre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+  button{font:inherit;font-size:.86rem;min-height:44px;padding:6px 11px;border:2px solid var(--trait);
+         background:#fff;color:var(--ink);border-radius:4px;cursor:pointer}
+  button:hover{border-color:var(--bleu)}
+  button:focus-visible,select:focus-visible{outline:3px solid var(--bleu);outline-offset:3px}
+  button[aria-pressed="true"]{background:var(--bleu);border-color:var(--bleu);color:#fff}
+  .principal{background:var(--bleu);border-color:var(--bleu);color:#fff;font-weight:700}
+  .compteur{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--inksoft);margin:0 0 10px}
+  .compteur b{color:var(--ink)}
+  @media(max-width:540px){.compteur{gap:2px 12px;font-size:.86rem;margin-bottom:8px}}
+  .panneau{background:#fff;border:1.5px solid var(--trait);border-radius:12px;padding:16px}
+  .theme{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ocre);font-weight:700;margin:0 0 6px}
+  .semblable{color:var(--inksoft);font-weight:600;text-transform:none;letter-spacing:0}
+  .consigne{font-size:1.05rem;margin:0 0 12px}
+  .ligne{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.25rem;margin:6px 0}
+  .ligne-reponse{margin-top:6px;font-size:1.1rem}
+  .expr{white-space:nowrap}
+  .expr i,.ligne i,.methode i,.consigne i{font-family:"Times New Roman",Times,serif;font-size:1.12em}
+  sup{font-size:.7em;line-height:0}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:1.15}
+  .fr>span{align-self:stretch;text-align:center} /* le trait de fraction couvre le plus long des deux termes */
+  .fr>span:first-child{padding:0 3px}
+  .fr>span:last-child{border-top:2px solid currentColor;padding:0 3px}
+  .saisie{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .saisie-expr{display:flex;width:100%;max-width:30rem}
+  input[type=text]{font:inherit;font-size:1.1rem;width:5.2em;padding:5px 6px;border:2px solid var(--trait);
+                   border-radius:4px;text-align:center;background:#fff;color:var(--ink);min-height:44px}
+  input.large{width:7.5em}
+  .saisie-liste{display:flex;width:100%;max-width:30rem}
+  .saisie-liste input{width:100%;text-align:left}
+  .fr .saisie input{width:3.6em;margin:2px 0}
+  .touche[data-ins="²"],.touche[data-ins="³"]{font-size:1.35rem;font-weight:700}
+  .saisie-expr input{width:100%;flex:1 1 12rem;text-align:left;font-size:1.15rem}
+  input[type=text]:focus{outline:3px solid #9CC3D5;border-color:var(--bleu)}
+  .clavier{display:inline-flex;gap:4px;flex-wrap:wrap}
+  .touche{min-width:44px;font-size:1.05rem;padding:4px 8px;background:var(--fond-accent);border-color:var(--trait)}
+  .touche i{font-family:"Times New Roman",Times,serif;font-size:1.2em}
+  .apercu{flex-basis:100%;font-size:1rem;color:var(--inksoft);min-height:1.5em}
+  .apercu.faux{font-weight:600}
+  select{font:inherit;font-size:1.1rem;padding:5px 6px;border:2px solid var(--trait);border-radius:4px;background:#fff;min-height:44px;max-width:100%}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .retour{margin-top:14px;font-size:1rem;min-height:2.4em}
+  .dialogue{width:min(26rem,calc(100% - 24px));padding:20px;border:1px solid var(--trait);
+            border-radius:12px;background:#fff;color:var(--ink)}
+  .dialogue::backdrop{background:rgba(34,29,53,.54)}
+  .dialogue h2{margin:0 0 8px;font-size:1.2rem;line-height:1.3}
+  .dialogue p{margin:0}
+  .b-effacer{background:var(--brique);color:#fff;border-color:var(--brique);font-weight:700}
+  .juste{color:var(--vert);font-weight:700}
+  .faux{color:var(--brique);font-weight:700}
+  .methode{margin-top:10px;border-left:4px solid var(--bleu);padding:6px 12px;background:#F2F6F8;font-size:1rem}
+  .methode .ligne{font-size:1.1rem}
+  .methode p{margin:.4em 0}
+  .etapes{margin:.3em 0;padding-left:1.3em}
+  .etapes li{margin:.15em 0}
+  .tableau{border-collapse:collapse;margin:8px 0;font-size:1.05rem;max-width:100%}
+  .tableau td,.tableau th{border:1.5px solid #364b55;padding:4px 10px;text-align:center;min-width:3.2rem}
+  .tableau th{background:var(--fond-accent);font-weight:700;text-align:left}
+  .tableau input{width:4.6em}
+  .defile{overflow-x:auto;max-width:100%}
+  figure{margin:10px 0}
+  figure svg{display:block;width:100%;max-width:34rem;height:auto}
+  figcaption{font-size:.9rem;color:var(--inksoft)}
+  .aide{font-size:.85rem;color:var(--inksoft);margin-top:14px;line-height:1.45}
+  .sr{position:absolute;left:-9999px}
+  @media(max-width:540px){
+    body{padding:10px}
+    .progression{grid-template-columns:minmax(0,1fr);gap:8px;padding:9px 10px;margin-bottom:8px}
+    .accueil{padding:10px 14px;margin-bottom:8px}
+    .barre{display:none}
+    .theme-mobile{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:700}
+    .theme-mobile select{min-width:0;max-width:100%;min-height:44px;font-size:1rem}
+    .panneau{padding:12px}
+    .tableau{font-size:.95rem}
+    .tableau td,.tableau th{padding:4px 5px;min-width:2.4rem}
+    .tableau th{max-width:4.8rem;font-size:.82rem;line-height:1.2;hyphens:auto}
+    .tableau td{padding:3px 3px}
+    .tableau input{width:3.1em;padding:4px 2px;font-size:1rem}
+    .ligne{font-size:1.15rem}
+  }
+
+</style>
+</head>
+<body>
+
+<header class="accueil">
+  <h1>Nombres relatifs — s’entraîner</h1>
+  <p class="sous">Choisis un thème déjà étudié. Calcule au brouillon sans calculatrice.</p>
+</header>
+
+<div class="barre" role="group" aria-label="Choisir un thème" id="barreThemes"></div>
+<label class="theme-mobile">Thème <select id="themeMobile"></select></label>
+
+<div class="progression">
+  <div class="reglages">
+    <label>Niveau <select id="niveau">
+      <option value="0">Bases</option>
+      <option value="1">Entraînement</option>
+      <option value="2">Défi</option>
+    </select></label>
+    <span class="score-jeu"><b id="nPoints">0</b> points de jeu</span>
+  </div>
+  <div class="serie">
+    <div class="titre-serie"><span id="libelle-serie">Série sans aide</span><span><b id="nSerie">0</b> / <span id="nObjectif">5</span><span class="record" id="record"></span></span></div>
+    <progress id="progression" aria-labelledby="libelle-serie" max="5" value="0"></progress>
+  </div>
+  <p class="titre-coupes" id="titreCoupes">Coupes du thème <b id="nomThemeCoupes">Tout mélanger</b></p>
+  <ul class="coupes" aria-labelledby="titreCoupes">
+    <li class="coupe" data-coupe="0"><span class="icone-coupe" aria-hidden="true">🏆</span> Bronze<span class="etat-coupe sr"> à gagner</span></li>
+    <li class="coupe" data-coupe="1"><span class="icone-coupe" aria-hidden="true">🏆</span> Argent<span class="etat-coupe sr"> à gagner</span></li>
+    <li class="coupe" data-coupe="2"><span class="icone-coupe" aria-hidden="true">🏆</span> Or<span class="etat-coupe sr"> à gagner</span></li>
+    <li class="coupe etoiles" id="etoiles" hidden><span class="icone-coupe" aria-hidden="true">⭐</span> <span id="texteEtoiles">Étoile d’or&nbsp;: 10 de suite en Défi</span></li>
+  </ul>
+</div>
+
+<p class="compteur"><span>Réponses justes : <b id="nJuste">0</b> sur <b id="nTotal">0</b></span><span title="Objectif du jour : 10 bonnes réponses"><span aria-hidden="true">🎯</span> <span id="objectifJour">0 / 10 aujourd’hui</span></span><span id="blocJours" hidden><span aria-hidden="true">📅</span> <b id="nJours">0</b> <span id="motJours">jour</span><span class="sr"> d’entraînement</span></span></p>
+
+<div class="panneau">
+  <p class="theme" id="theme" tabindex="-1"></p>
+  <div id="question"></div>
+  <div class="actions">
+    <button class="principal" id="bValider">Vérifier</button>
+    <button id="bMethode">Voir une méthode</button>
+    <button id="bJoker" disabled>Utiliser un joker (1)</button>
+    <button id="bNouveau" aria-describedby="aidePassage">Passer</button>
+  </div>
+  <p class="aide-passage" id="aidePassage">Passer remet la série à zéro.</p>
+  <div class="retour" id="retour" aria-live="polite"></div>
+  <div id="zoneMethode"></div>
+</div>
+
+<div class="options-partie">
+  <label class="option-rapidite"><input id="bonusRapide" type="checkbox"> Bonus rapidité (+5)</label>
+  <button type="button" id="bRepartir" aria-haspopup="dialog">Repartir de zéro</button>
+</div>
+<details class="carnet" id="carnet"><summary><span aria-hidden="true">🎁</span> Mon carnet de surprises : <b id="nCarnet">0</b> / <span id="totalCarnet"></span></summary><ul id="listeCarnet"></ul></details>
+<dialog class="dialogue" id="dialogueRepartir" aria-labelledby="titreRepartir" aria-describedby="effetRepartir">
+  <form method="dialog">
+    <h2 id="titreRepartir">Repartir de zéro&nbsp;?</h2>
+    <p id="effetRepartir">Tes points, tes séries, tes records, tes coupes et tes étoiles seront effacés dans tous les thèmes. Tu recommenceras avec un joker. Ton carnet de surprises sera vidé aussi.</p>
+    <div class="actions">
+      <button value="annuler" autofocus>Annuler</button>
+      <button class="b-effacer" value="effacer">Effacer ma progression</button>
+    </div>
+  </form>
+</dialog>
+<p class="aide">Chaque thème a son niveau, sa série et ses trois coupes ; « Tout mélanger » a aussi les siens. Les médailles 🥉🥈🥇 à côté d’un thème montrent les coupes déjà gagnées, et ⭐ les étoiles d’or.</p>
+<p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes, les étoiles d’or et toutes les 10 bonnes réponses (jusqu’à 3 jokers pour ces deux dernières). Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or et une surprise. Après une erreur, réussis la question suivante sans aide : c’est le rattrapage, ta série reprend (une fois par série). Des surprises arrivent au fil des bonnes réponses. Objectif du jour : 10 bonnes réponses, avec ou sans méthode. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
+<p class="aide">Pour un nombre négatif, utilise la touche − sous la case ou le signe moins du clavier. Un nombre décimal s’écrit avec une virgule : −2,5. La touche Entrée vérifie la réponse.</p>
+
+<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120925</span></footer>
+
+<script>
+"use strict";
+// ---------- hasard ----------
+const pgcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const ppcm=(a,b)=>a/pgcd(a,b)*b;
+let hasard=()=>Math.random();
+const alea=(a,b)=>a+Math.floor(hasard()*(b-a+1));
+const choix=t=>t[Math.floor(hasard()*t.length)];
+function melanger(t){t=[...t];for(let i=t.length-1;i>0;i--){const j=alea(0,i);[t[i],t[j]]=[t[j],t[i]];}return t;}
+const pile=()=>hasard()<0.5;
+
+// ---------- nombres rationnels exacts ----------
+function Q(n,d=1){
+  if(d===0) throw new Error("division par zéro");
+  if(d<0){n=-n;d=-d;}
+  const g=pgcd(n,d)||1;
+  n/=g; d/=g;
+  if(!Number.isSafeInteger(n)||!Number.isSafeInteger(d)) throw new Error("trop grand");
+  return {n:n===0?0:n,d};
+}
+const qadd=(a,b)=>Q(a.n*b.d+b.n*a.d,a.d*b.d);
+const qsub=(a,b)=>Q(a.n*b.d-b.n*a.d,a.d*b.d);
+const qmul=(a,b)=>Q(a.n*b.n,a.d*b.d);
+const qdiv=(a,b)=>Q(a.n*b.d,a.d*b.n);
+const qeq=(a,b)=>!!a&&!!b&&a.n===b.n&&a.d===b.d;
+const qnum=a=>a.n/a.d;
+const qint=n=>Q(n,1);
+const qdec=t=>{ // "2,5" ou "2.5"
+  const s=String(t).replace(",",".");
+  const [e,f=""]=s.replace("-","").split(".");
+  const signe=s.startsWith("-")?-1:1;
+  return Q(signe*Number(e+f),10**f.length);
+};
+const qestEntier=a=>a.d===1;
+function qdecimal(a){ // écriture décimale exacte si elle existe (au plus 6 chiffres après la virgule)
+  let d=a.d,k=0;
+  while(d%2===0){d/=2;k++;}
+  let j=0; while(d%5===0){d/=5;j++;}
+  if(d!==1) return null;
+  const p=Math.max(k,j);
+  if(p>6) return null;
+  const m=Math.abs(a.n)*(10**p)/a.d;
+  let t=String(Math.round(m));
+  if(p>0){t=t.padStart(p+1,"0");t=t.slice(0,-p)+","+t.slice(-p);}
+  return (a.n<0?"−":"")+t;
+}
+// Écriture française d'un entier : espace fine insécable par groupe de trois chiffres à partir de 10 000.
+function ent(n){
+  const s=String(Math.abs(n));
+  const t=Math.abs(n)>=1000?s.replace(/\B(?=(\d{3})+(?!\d))/g," "):s;
+  return (n<0?"−":"")+t;
+}
+function nb(x){ // nombre JS ou rationnel → texte français
+  if(typeof x==="number") x=Q(Math.round(x*1e6),1e6);
+  if(x.d===1) return ent(x.n);
+  const d=qdecimal(x);
+  if(d!==null){const [e,f]=d.replace("−","").split(",");return (x.n<0?"−":"")+ent(Number(e))+","+f;}
+  return frq(x);
+}
+function fr(n,d){return `<span class="fr" role="math" aria-label="${n} sur ${d}"><span>${n}</span><span>${d}</span></span>`;}
+function frq(a){
+  if(a.d===1) return ent(a.n);
+  return (a.n<0?"−":"")+fr(ent(Math.abs(a.n)),ent(a.d));
+}
+// Rationnel : fraction si non décimal, sinon décimal
+const nbq=a=>qdecimal(a)!==null?nb(a):frq(a);
+
+// ---------- lecture d'un nombre saisi ----------
+function normaliserSaisie(t){
+  return String(t).replace(/[\s  ]+/g,"").replace(/[−–—]/g,"-").replace(/[×*·⋅]/g,"*").replace(/[÷:]/g,"/");
+}
+function parseNombre(texte){
+  const s=normaliserSaisie(texte).replace(",",".");
+  if(!s) return null;
+  try{
+    let m=s.match(/^\(([+-]?\d+(?:\.\d+)?)\)$/); // (−3) : nombre relatif entre parenthèses
+    if(m) return parseNombre(m[1]);
+    m=s.match(/^([+-]?)(\d+)(?:\.(\d+))?$/);
+    if(m) return qdec((m[1]==="-"?"-":"")+m[2]+(m[3]?"."+m[3]:""));
+    m=s.match(/^\(?([+-]?)(\d+)\)?\/\(?([+-]?)(\d+)\)?$/);
+    if(m){
+      if(Number(m[4])===0) return null;
+      const signe=(m[1]==="-")!==(m[3]==="-")?-1:1;
+      return Q(signe*Number(m[2]),Number(m[4]));
+    }
+  }catch{return null;}
+  return null;
+}
+function messageNombre(texte){
+  const s=normaliserSaisie(texte).replace(",",".");
+  if(!s) return "Complète toutes les cases.";
+  if(/\/0+$/.test(s)) return "Le dénominateur doit être différent de zéro.";
+  if(/^[a-zA-Z★]\w*(\([a-zA-Z0-9]*\))?=/.test(s)) return "Écris seulement le nombre, sans « x = » ni signe =.";
+  if(/^[+-]?\d+(\.\d+)?(\/\d+)?(%|€|°C?|(mm|cm|dm|m|dam|hm|km)[²³]?|(mg|g|kg|t)|(mL|cL|dL|L|hL)|(s|min|h|j)|(km\/h|m\/s))$/.test(s)) return "Écris seulement le nombre, sans unité.";
+  if(/^[+-]?\d+(\.\d+)?[a-zA-Z]/.test(s)) return "Cette case attend seulement un nombre, sans lettre.";
+  if(/^[+-]?\d{1,3}(\.\d{3}){2,}$/.test(s)) return "En France, on ne sépare pas les milliers par un point. Écris par exemple 1 000 000 ou 1000000.";
+  if(/^[+-]?\d+[.,]$/.test(s)) return "Écris des chiffres après la virgule, ou supprime-la.";
+  if((s.match(/[.,]/g)||[]).length>1) return "Un nombre ne s’écrit qu’avec une seule virgule.";
+  return "Saisis un nombre : entier (12), décimal (2,5) ou fraction (7/3).";
+}
+
+// ---------- expressions littérales ----------
+// Lettres admises : x, y, a, b, n, t, u, k, c, p, z, m…
+function lexer(src){
+  const s=normaliserSaisie(src).replace(/²/g,"^2").replace(/³/g,"^3").replace(/,/g,".");
+  const jetons=[];
+  let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\d/.test(c)){
+      let j=i; while(j<s.length&&/[\d.]/.test(s[j])) j++;
+      const txt=s.slice(i,j);
+      if((txt.match(/\./g)||[]).length>1||txt.endsWith(".")) throw new Error("Un nombre décimal s’écrit avec une seule virgule suivie de chiffres.");
+      jetons.push({t:"num",q:qdec(txt)}); i=j; continue;
+    }
+    if(/[a-zA-Z]/.test(c)){jetons.push({t:"var",v:c.toLowerCase()});i++;continue;}
+    if(c==="^"){
+      let j=i+1; while(j<s.length&&/\d/.test(s[j])) j++;
+      if(j===i+1) throw new Error("Après ^, écris l’exposant, par exemple x^2. Tu peux aussi utiliser la touche ².");
+      const e=Number(s.slice(i+1,j));
+      if(e<1||e>6) throw new Error("Utilise un exposant entre 1 et 6.");
+      jetons.push({t:"pow",e}); i=j; continue;
+    }
+    if("+-*/()".includes(c)){jetons.push({t:c});i++;continue;}
+    if(c==="=") throw new Error("Écris seulement l’expression, sans signe =.");
+    throw new Error(`Le caractère « ${c} » n’est pas reconnu.`);
+  }
+  return jetons;
+}
+function parseExpr(src){
+  const jetons=lexer(src);
+  if(!jetons.length) throw new Error("Écris une expression.");
+  let i=0;
+  const voir=()=>jetons[i], prendre=()=>jetons[i++];
+  function somme(){
+    const termes=[];
+    let s=1;
+    if(voir()?.t==="+"||voir()?.t==="-"){s=prendre().t==="-"?-1:1;}
+    termes.push({s,e:produit()});
+    while(voir()&&(voir().t==="+"||voir().t==="-")){
+      const op=prendre().t;
+      if(voir()&&"+-*/)".includes(voir().t)) throw new Error("Deux signes se suivent. Vérifie ton écriture.");
+      termes.push({s:op==="-"?-1:1,e:produit()});
+    }
+    if(termes.length===1&&termes[0].s===1) return termes[0].e;
+    if(termes.length===1) return {k:"neg",e:termes[0].e};
+    return {k:"somme",termes};
+  }
+  function produit(){
+    const facteurs=[{op:null,e:puissance()}];
+    for(;;){
+      const j=voir();
+      if(!j) break;
+      if(j.t==="*"||j.t==="/"){
+        prendre();
+        if(!voir()||"+-*/)".includes(voir().t)) throw new Error("Un signe opératoire doit être suivi d’un nombre, d’une lettre ou d’une parenthèse.");
+        facteurs.push({op:j.t,e:puissance()});
+        continue;
+      }
+      if(j.t==="var"||j.t==="("){
+        facteurs.push({op:"imp",e:puissance()});
+        continue;
+      }
+      if(j.t==="num"){
+        const avant=facteurs[facteurs.length-1].e;
+        if(avant.k==="par"||(avant.k==="pow"&&avant.b.k==="par")) throw new Error("Écris le nombre devant la parenthèse, par exemple 2(x + 1).");
+        throw new Error("Écris le nombre devant la lettre : 2x et non x2. Pour un carré, utilise la touche ².");
+      }
+      break;
+    }
+    return facteurs.length===1?facteurs[0].e:{k:"prod",facteurs};
+  }
+  function puissance(){
+    let b=atome();
+    while(voir()?.t==="pow"){b={k:"pow",b,e:prendre().e};}
+    return b;
+  }
+  function atome(){
+    const j=prendre();
+    if(!j) throw new Error("L’expression est incomplète.");
+    if(j.t==="num") return {k:"num",q:j.q};
+    if(j.t==="var") return {k:"var",v:j.v};
+    if(j.t==="("){
+      if(voir()?.t===")") throw new Error("Une parenthèse vide ne contient rien à calculer.");
+      const e=somme();
+      if(prendre()?.t!==")") throw new Error("Vérifie les parenthèses : il en manque une.");
+      return {k:"par",e};
+    }
+    if(j.t===")") throw new Error("Vérifie les parenthèses : une parenthèse fermante est en trop.");
+    if(j.t==="pow") throw new Error("Un exposant doit suivre un nombre, une lettre ou une parenthèse.");
+    throw new Error("Deux signes se suivent. Vérifie ton écriture.");
+  }
+  const arbre=somme();
+  if(i<jetons.length){
+    if(jetons[i].t===")") throw new Error("Vérifie les parenthèses : une parenthèse fermante est en trop.");
+    throw new Error("Vérifie ton écriture.");
+  }
+  return arbre;
+}
+
+// Polynômes : {cle: rationnel}, cle = "x2y1" (lettres triées), "" pour la constante
+function cleMono(m){return Object.keys(m).sort().filter(v=>m[v]).map(v=>v+m[v]).join("");}
+function monoDe(cle){const m={};for(const [,v,e] of cle.matchAll(/([a-z])(\d+)/g)) m[v]=Number(e);return m;}
+function pnet(p){const r={};for(const [k,c] of Object.entries(p)) if(c.n!==0) r[k]=c;return r;}
+function padd(p,q,s=1){const r={...p};for(const [k,c] of Object.entries(q)){const v=s===1?c:Q(-c.n,c.d);r[k]=r[k]?qadd(r[k],v):v;}return pnet(r);}
+function pmul(p,q){
+  let r={};
+  for(const [k1,c1] of Object.entries(p)) for(const [k2,c2] of Object.entries(q)){
+    const m=monoDe(k1);for(const [v,e] of Object.entries(monoDe(k2))) m[v]=(m[v]||0)+e;
+    const k=cleMono(m);
+    r[k]=r[k]?qadd(r[k],qmul(c1,c2)):qmul(c1,c2);
+  }
+  return pnet(r);
+}
+function poly(a){
+  switch(a.k){
+    case "num": return pnet({"":a.q});
+    case "var": return {[a.v+"1"]:qint(1)};
+    case "par": return poly(a.e);
+    case "neg": return padd({},poly(a.e),-1);
+    case "pow": {const b=poly(a.b);let r={"":qint(1)};for(let i=0;i<a.e;i++) r=pmul(r,b);return r;}
+    case "somme": {let r={};for(const t of a.termes) r=padd(r,poly(t.e),t.s);return r;}
+    case "prod": {
+      let r=poly(a.facteurs[0].e);
+      for(const f of a.facteurs.slice(1)){
+        const q=poly(f.e);
+        if(f.op==="/"){
+          const cles=Object.keys(q);
+          if(cles.length!==1||cles[0]!=="") throw new Error("Divise seulement par un nombre.");
+          r=pmul(r,{"":qdiv(qint(1),q[""])});
+        } else r=pmul(r,q);
+      }
+      return r;
+    }
+  }
+  throw new Error("Expression non reconnue.");
+}
+function peq(p,q){
+  const k=new Set([...Object.keys(p),...Object.keys(q)]);
+  for(const c of k){const a=p[c]||qint(0),b=q[c]||qint(0);if(!qeq(a,b)) return false;}
+  return true;
+}
+function pval(p,valeurs){ // valeurs : {x: rationnel}
+  let r=qint(0);
+  for(const [k,c] of Object.entries(p)){
+    let t=c;
+    for(const [v,e] of Object.entries(monoDe(k))) for(let i=0;i<e;i++) t=qmul(t,valeurs[v]);
+    r=qadd(r,t);
+  }
+  return r;
+}
+const P=src=>poly(parseExpr(src));
+const lettresDe=a=>{const s=new Set();(function f(n){if(!n)return;if(n.k==="var")s.add(n.v);if(n.e&&typeof n.e==="object")f(n.e);if(n.b)f(n.b);(n.termes||[]).forEach(t=>f(t.e));(n.facteurs||[]).forEach(t=>f(t.e));})(a);return s;};
+
+// Forme : monôme écrit selon la convention (nombre devant, puis lettres, chaque lettre une fois)
+function analyseMonome(n){
+  const r={ok:true,etoile:false,coef:null,lettres:[],nombreApres:false,repetee:false,plusieursNombres:false};
+  const facteurs=n.k==="prod"?n.facteurs:[{op:null,e:n}];
+  for(const [i,f] of facteurs.entries()){
+    if(f.op==="/"){r.ok=false;continue;}
+    if(f.op==="*") r.etoile=true;
+    const e=f.e;
+    if(e.k==="num"){
+      if(r.coef!==null) r.plusieursNombres=true;
+      if(i>0) r.nombreApres=true;
+      r.coef=e.q;
+    } else if(e.k==="var"||(e.k==="pow"&&e.b.k==="var")){
+      const v=e.k==="var"?e.v:e.b.v;
+      if(r.lettres.includes(v)) r.repetee=true;
+      r.lettres.push(v);
+    } else if(e.k==="pow"&&e.b.k==="num"){
+      r.ok=false;
+    } else r.ok=false;
+  }
+  r.conforme=r.ok&&!r.etoile&&!r.nombreApres&&!r.repetee&&!r.plusieursNombres&&!(r.coef&&qeq(r.coef,qint(1))&&r.lettres.length>0);
+  return r;
+}
+const contientParenthese=a=>JSON.stringify(a).includes('"k":"par"');
+// Somme réduite : sans parenthèse, chaque terme est un monôme, deux termes n'ont jamais les mêmes lettres
+function analyseReduite(a){
+  const termes=a.k==="somme"?a.termes:a.k==="neg"?[{s:-1,e:a.e}]:[{s:1,e:a}];
+  const r={reduite:true,raison:"",etoile:false};
+  if(contientParenthese(a)){r.reduite=false;r.raison="parenthese";return r;}
+  const vues=new Set();
+  for(const t of termes){
+    const m=analyseMonome(t.e);
+    if(!m.ok||m.repetee||m.plusieursNombres||m.nombreApres){r.reduite=false;r.raison="terme";return r;}
+    if(m.etoile) r.etoile=true;
+    const cle=cleMono(poly(t.e));
+    const k=Object.keys(poly(t.e))[0]??"zero";
+    if(k==="zero"){r.reduite=false;r.raison="zero";return r;}
+    if(vues.has(k)){r.reduite=false;r.raison="semblables";return r;}
+    vues.add(k);
+    void cle;
+  }
+  return r;
+}
+// Produit d'un nombre (différent de 1) par une parenthèse contenant une somme
+function analyseFactorisee(a){
+  if(a.k!=="prod"||a.facteurs.length!==2||a.facteurs.some(f=>f.op==="/")) return null;
+  const [f1,f2]=a.facteurs.map(f=>f.e);
+  const [nombre,par]=f1.k==="num"?[f1,f2]:[f2,f1];
+  if(nombre.k!=="num"||par.k!=="par"||par.e.k!=="somme") return null;
+  return {k:nombre.q,interieur:par.e};
+}
+
+// ---------- affichage ----------
+const it=v=>`<i>${v}</i>`;
+function rendu(a,parent=null){
+  switch(a.k){
+    case "num": return nb(a.q).replace(/^−/,"−");
+    case "var": return it(a.v);
+    case "par": return "("+rendu(a.e)+")";
+    case "neg": return "−"+rendu(a.e,"neg");
+    case "pow": return rendu(a.b,"pow")+`<sup>${a.e}</sup>`;
+    case "somme": return a.termes.map((t,i)=>(i===0?(t.s<0?"−":""):(t.s<0?" − ":" + "))+rendu(t.e)).join("");
+    case "prod": return a.facteurs.map(f=>(f.op==="*"?" × ":f.op==="/"?" ÷ ":"")+rendu(f.e)).join("");
+  }
+  void parent;
+  return "";
+}
+// m("3x^2+2") : écriture mathématique soignée d'une expression ou d'une égalité
+function m(src){
+  return String(src).split("=").map(c=>`<span class="expr">${rendu(parseExpr(c))}</span>`).join(" = ");
+}
+// Écriture d'un polynôme sous forme réduite (ordre des lettres puis degré décroissant)
+function ecrirePoly(p,ordre=null){
+  const cles=Object.keys(p).filter(k=>p[k].n!==0);
+  const deg=k=>Object.values(monoDe(k)).reduce((s,e)=>s+e,0);
+  cles.sort(ordre||((a,b)=>deg(b)-deg(a)||(a<b?-1:a>b?1:0)));
+  if(!cles.length) return "0";
+  return cles.map((k,i)=>{
+    const c=p[k];const neg=c.n<0;const abs=Q(Math.abs(c.n),c.d);
+    const lettres=Object.entries(monoDe(k)).map(([v,e])=>v+(e>1?"^"+e:"")).join("");
+    const coef=lettres&&qeq(abs,qint(1))?"":(qestEntier(abs)?String(abs.n):qdecimal(abs)?.replace("−","")??`(${abs.n}/${abs.d})`);
+    return (i===0?(neg?"-":""):(neg?"-":"+"))+coef+lettres;
+  }).join("");
+}
+
+// ---------- champs de saisie ----------
+// Champ numérique : entier, décimal ou fraction. Touches facultatives pour « − » et « / ».
+function champNombre(id,label,{touches=[],large=false}={}){
+  const clavier=touches.length?`<span class="clavier" aria-label="Touches">${touches.map(t=>`<button type="button" class="touche" data-cible="${id}" data-ins="${t}" aria-label="Insérer ${t==="−"?"le signe moins":t==="/"?"une barre de fraction":t}">${t}</button>`).join("")}</span>`:"";
+  return `<span class="saisie"><input type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" id="${id}" data-type="nombre" aria-label="${label}"${large?' class="large"':""}>${clavier}</span>`;
+}
+// Champ d'expression littérale avec touches et aperçu.
+function champExpr(id,label,{lettres="x",touches=null}={}){
+  const t=touches||[...lettres,"²","(",")"];
+  return `<span class="saisie saisie-expr"><input type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" id="${id}" data-type="expr" aria-label="${label}" aria-describedby="ap-${id}">
+    <span class="clavier" aria-label="Touches">${t.map(c=>`<button type="button" class="touche" data-cible="${id}" data-ins="${c}" aria-label="Insérer ${c==="²"?"au carré":c==="³"?"au cube":c==="−"?"le signe moins":c}">${/[a-z]/.test(c)?it(c):c}</button>`).join("")}</span>
+    <span class="apercu" id="ap-${id}" aria-live="polite"></span></span>`;
+}
+function menu(id,label,options,manque="Choisis une réponse dans chaque menu."){
+  return `<select id="${id}" aria-label="${label}" data-manque="${manque}"><option value="">…</option>${options.map(o=>typeof o==="string"?`<option>${o}</option>`:`<option value="${o.v}">${o.t}</option>`).join("")}</select>`;
+}
+const valeurChamp=id=>document.getElementById(id)?.value??"";
+const lireNombre=id=>parseNombre(valeurChamp(id));
+function lireExpr(id){
+  const src=valeurChamp(id);
+  try{const a=parseExpr(src);return {a,p:poly(a),src};}catch{return null;}
+}
+function messageExpr(src){
+  try{const a=parseExpr(src);poly(a);return null;}catch(e){return e.message;}
+}
+function apercu(champ){
+  const zone=document.getElementById("ap-"+champ.id);
+  if(!zone) return;
+  const src=champ.value.trim();
+  if(!src){zone.innerHTML="";return;}
+  try{
+    const a=parseExpr(src);poly(a);
+    zone.innerHTML=`Lecture : <span class="expr">${rendu(a)}</span>`;
+    zone.classList.remove("faux");
+  }catch(e){zone.textContent=e.message;zone.classList.add("faux");}
+}
+function erreurSaisie(){
+  const zone=document.getElementById("question");
+  for(const champ of zone.querySelectorAll("select")){
+    if(!champ.value&&!champ.disabled&&!champ.hasAttribute("data-facultatif")) return champ.dataset.manque||"Choisis une réponse dans chaque menu.";
+  }
+  for(const champ of zone.querySelectorAll("input")){
+    const texte=champ.value.trim();
+    if(champ.hasAttribute("data-facultatif")&&!texte) continue;
+    if(!texte) return "Complète toutes les cases.";
+    if(champ.dataset.type==="expr"){const m=messageExpr(texte);if(m) return m;}
+    else if(champ.dataset.type==="liste"){if(parseListe(texte)===null) return "Écris des nombres entiers séparés par des virgules ou des points-virgules, par exemple 1 ; 2 ; 4.";}
+    else if(parseNombre(texte)===null) return messageNombre(texte);
+  }
+  return null;
+}
+// Liste d'entiers : « 1 ; 2 ; 4 », « 1, 2, 4 » ou « 1 2 4 »
+function parseListe(texte){
+  const morceaux=String(texte).replace(/^\s*[{(\[]|[})\]]\s*$/g,"").replace(/\bet\b/g,";").replace(/\s[-–—]\s/g," ").split(/[;,\s  ]+/).filter(Boolean);
+  if(!morceaux.length||morceaux.some(m=>!/^\d+$/.test(m))) return null;
+  return morceaux.map(Number);
+}
+function champListe(id,label){
+  return `<span class="saisie saisie-liste"><input type="text" inputmode="decimal" autocomplete="off" id="${id}" data-type="liste" aria-label="${label}" placeholder="ex. 1 ; 2 ; 4"></span>`;
+}
+function champFraction(idn,idd,precision=""){
+  return `<span class="fr"><span>${champNombre(idn,"numérateur"+precision)}</span><span>${champNombre(idd,"dénominateur"+precision)}</span></span>`;
+}
+const lireListe=id=>parseListe(valeurChamp(id));
+
+// ================== Nombres relatifs 5e (séquence 03) ==================
+const QM="&#8239;?";
+const D=t=>qdec(String(t));
+const nbtxt=q=>{const d=qdecimal(q);return d!==null?d.replace("−","-").replace(",","."):`${q.n}/${q.d}`;};
+const nz=(a,b)=>{let x;do{x=alea(a,b);}while(x===0);return x;};
+const signe=q=>q.n>0?"+":q.n<0?"−":"";
+// écriture d'un relatif dans une expression : (−5), (+3) ou 3
+const ecr=(q,plus=false)=>q.n<0?`(-${nbtxt(Q(-q.n,q.d))})`:plus?`(+${nbtxt(q)})`:nbtxt(q);
+const opp=q=>Q(-q.n,q.d);
+const abs=q=>Q(Math.abs(q.n),q.d);
+const ecrA=q=>q.n<0?`(${nb(q)})`:nb(q); // affichage
+const T=["−"];
+const tirer=(niveau,{zero=false}={})=>{
+  if(niveau===0) return qint(zero?alea(-9,9):nz(-9,9));
+  if(niveau===1) return qint(zero?alea(-25,25):nz(-25,25));
+  return pile()?qint(nz(-60,60)):D((nz(-99,99)/10).toFixed(1));
+};
+
+// ---------- flèches bout à bout (méthode) ----------
+function fleches(depart,mouvements,{titre=""}={}){
+  const pts=[depart];for(const m of mouvements) pts.push(qadd(pts[pts.length-1],m));
+  const vals=pts.map(qnum);
+  let mn=Math.floor(Math.min(0,...vals))-1,mx=Math.ceil(Math.max(0,...vals))+1;
+  let pas=1;while((mx-mn)/pas>11) pas=pas===1?2:pas===2?5:pas*2;
+  mn=Math.floor(mn/pas)*pas;mx=Math.ceil(mx/pas)*pas;
+  const W=320,g=14,d=14,y0=78;const X=v=>g+(v-mn)*(W-g-d)/(mx-mn);
+  let s=`<svg viewBox="0 0 ${W} 112" role="img" aria-label="${titre||"Flèches sur la droite graduée"}"><defs>
+    <marker id="pf1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" style="fill:var(--bleu)"/></marker>
+    <marker id="pf2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#B5531C"/></marker></defs>`;
+  s+=`<line x1="${g-6}" y1="${y0}" x2="${W-d+6}" y2="${y0}" stroke="#223" stroke-width="1.6"/>`;
+  for(let v=mn;v<=mx+1e-9;v+=pas){const x=X(v);s+=`<line x1="${x}" y1="${y0-5}" x2="${x}" y2="${y0+5}" stroke="#223" stroke-width="${Math.abs(v)<1e-9?2.4:1.2}"/><text x="${x}" y="${y0+20}" font-size="12" text-anchor="middle" fill="#223">${nb(Q(Math.round(v*10),10))}</text>`;}
+  mouvements.forEach((m,i)=>{
+    const a=qnum(pts[i]),b=qnum(pts[i+1]),y=y0-16-i*22;
+    s+=`<line x1="${X(a)}" y1="${y}" x2="${X(b)}" y2="${y}" stroke-width="3.2" ${i%2?'stroke="#B5531C" marker-end="url(#pf2)"':'style="stroke:var(--bleu)" marker-end="url(#pf1)"'}/>`;
+    s+=`<line x1="${X(a)}" y1="${y}" x2="${X(a)}" y2="${y0}" stroke="#8A93A0" stroke-dasharray="2 3"/>`;
+    s+=`<text x="${(X(a)+X(b))/2}" y="${y-6}" font-size="12.5" font-weight="700" text-anchor="middle" ${i%2?'fill="#B5531C"':'style="fill:var(--bleu)"'}>${m.n>0?"+":""}${nb(m)}</text>`;
+  });
+  const fin=qnum(pts[pts.length-1]);
+  s+=`<circle cx="${X(fin)}" cy="${y0}" r="5" fill="#216346"/>`;
+  return `<figure>${s}</svg><figcaption>${titre}</figcaption></figure>`;
+}
+
+// ---------- 1. Opposé, valeur absolue ----------
+function qOppose(niveau=1){
+  const a=tirer(niveau,{zero:niveau>0});
+  const t=choix(niveau===0?["opp","abs","signe"]:niveau===1?["opp","abs","oppDe","signe"]:["deux","absneg","oppDe","signe"]);
+  if(t==="signe"){
+    const liste=melanger([qint(0),D(-(alea(1,9)+alea(1,9)/10).toFixed(1)),D((alea(1,9)+alea(1,9)/10).toFixed(1)),qint(nz(-12,12))]);
+    const crit=choix([{t:"strictement négatifs",f:q=>q.n<0},{t:"positifs",f:q=>q.n>=0},{t:"négatifs",f:q=>q.n<=0},{t:"strictement positifs",f:q=>q.n>0}]);
+    const noms=["A","B","C","D"];const bons=liste.map((q,i)=>crit.f(q)?noms[i]:null).filter(Boolean);
+    return {theme:"Opposé, valeur absolue",reponse:bons.join(", ")||"aucun",
+      html:`<p class="consigne">Parmi ces nombres, lesquels sont ${crit.t}${QM} Choisir oui ou non pour chacun.</p>
+        <table class="tableau tableau-criteres">${liste.map((q,i)=>`<tr><th scope="row">${noms[i]} = ${nb(q)}</th><td>${menu("r"+(i+1),noms[i],["oui","non"],"Réponds pour chaque nombre.")}</td></tr>`).join("")}</table>`,
+      corriger(){const r=liste.map((_,i)=>valeurChamp("r"+(i+1)));if(r.some(x=>!x))return null;
+        const faux=liste.findIndex((q,i)=>(r[i]==="oui")!==crit.f(q));if(faux<0)return{ok:true};
+        return{ok:false,msg:liste[faux].n===0?"Zéro est à la fois positif et négatif, mais ni strictement positif ni strictement négatif.":`${nb(liste[faux])} est ${liste[faux].n>0?"strictement positif":"strictement négatif"}.`};},
+      methode:`<p>Positif : supérieur ou égal à 0. Strictement positif : positif et différent de 0. De même pour négatif. Zéro est à la fois positif et négatif.</p><p>Nombres ${crit.t} : <b>${bons.join(", ")||"aucun"}</b>.</p>`,
+      essai:{saisie:liste.map(q=>crit.f(q)?"oui":"non"),pieges:[{saisie:liste.map((q,i)=>i===liste.findIndex(z=>z.n===0)?(crit.f(q)?"non":"oui"):(crit.f(q)?"oui":"non"))}].filter(p=>liste.some(z=>z.n===0))}};
+  }
+  if(t==="deux"){
+    const v=abs(a).n===0?qint(6):abs(a);
+    return {theme:"Opposé, valeur absolue",reponse:`${nb(v)} et ${nb(opp(v))}`,
+      html:`<p class="consigne">Donner les deux nombres dont la valeur absolue vaut ${nb(v)}.</p><div class="ligne">${champNombre("r1","premier nombre",{touches:T})} et ${champNombre("r2","second nombre",{touches:T})}</div>`,
+      corriger(){const x=lireNombre("r1"),y=lireNombre("r2");if(!x||!y)return null;
+        const ok=(qeq(x,v)&&qeq(y,opp(v)))||(qeq(y,v)&&qeq(x,opp(v)));if(ok)return{ok:true};
+        if(qeq(x,y))return{ok:false,msg:"Il faut deux nombres différents : un positif et son opposé."};return{ok:false,msg:`La valeur absolue est la longueur de la flèche : ${nb(v)} unités vers la droite ou vers la gauche.`};},
+      methode:`<p>|${nb(v)}| = ${nb(v)} et |${nb(opp(v))}| = ${nb(v)} : les deux flèches ont la même longueur, en sens contraires.</p>`,
+      essai:{saisie:[nbtxt(v),nbtxt(opp(v))],pieges:[{saisie:[nbtxt(v),nbtxt(v)]}]}};
+  }
+  let question,res,expl,pieges=[];
+  if(t==="opp"){question=`Quel est l’opposé de ${nb(a)}${QM}`;res=opp(a);expl=`L’opposé de ${nb(a)} est représenté par la flèche de même longueur et de sens contraire : <b>${nb(res)}</b>.${a.n===0?" Zéro est son propre opposé.":""}`;pieges.push({v:abs(a),m:"L’opposé change le sens de la flèche : on change le signe."});}
+  if(t==="oppDe"){question=`Quel est le nombre dont l’opposé est ${nb(a)}${QM}`;res=opp(a);expl=`L’opposé de ${nb(res)} est ${nb(a)}. Donc le nombre cherché est <b>${nb(res)}</b>.`;pieges.push({v:a,m:`L’opposé de ${nb(a)} n’est pas ${nb(a)} lui-même${a.n===0?"":` : on change de signe`}.`});}
+  if(t==="abs"){question=`Quelle est la valeur absolue de ${nb(a)}${QM}`;res=abs(a);expl=`La valeur absolue est la longueur de la flèche, toujours positive : |${nb(a)}| = <b>${nb(res)}</b>.`;pieges.push({v:opp(abs(a)),m:"Une valeur absolue est une longueur : elle n’est jamais négative."});}
+  if(t==="absneg"){const b=tirer(niveau);question=`Calculer −|${nb(b)}|.`;res=opp(abs(b));expl=`|${nb(b)}| = ${nb(abs(b))}, puis on prend l’opposé : −|${nb(b)}| = <b>${nb(res)}</b>.`;pieges.push({v:abs(b),m:"Le signe − devant les barres prend l’opposé de la valeur absolue."});}
+  return {theme:"Opposé, valeur absolue",reponse:nb(res),
+    html:`<p class="consigne">${question}</p><div class="ligne">${champNombre("r1","réponse",{touches:T})}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.m};return{ok:false};},
+    methode:`<p>${expl}</p>`,
+    essai:{saisie:[nbtxt(res)],pieges:pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[nbtxt(p.v)]}))}};
+}
+
+// ---------- 2. Droite graduée ----------
+function droite(mn,mx,pas,pointes,{etiquettes}){
+  const W=320,g=16,d=16,y0=52;const X=v=>g+(v-mn)*(W-g-d)/(mx-mn);
+  let s=`<svg viewBox="0 0 ${W} 86" role="img" aria-label="Droite graduée"><line x1="${g-8}" y1="${y0}" x2="${W-d+8}" y2="${y0}" stroke="#223" stroke-width="1.6"/>`;
+  const n=Math.round((mx-mn)/pas);
+  for(let i=0;i<=n;i++){const v=mn+i*pas;const x=X(v);const lab=etiquettes.some(e=>Math.abs(e-v)<1e-9);s+=`<line x1="${x}" y1="${y0-(lab?8:5)}" x2="${x}" y2="${y0+(lab?8:5)}" stroke="#223" stroke-width="${lab?2:1.1}"/>`;if(lab)s+=`<text x="${x}" y="${y0+24}" font-size="13" text-anchor="middle" fill="#223">${nb(Q(Math.round(v*10),10))}</text>`;}
+  for(const [nom,v] of pointes){const x=X(v);s+=`<circle cx="${x}" cy="${y0}" r="4.5" style="fill:var(--bleu)"/><text x="${x}" y="${y0-14}" font-size="15" font-weight="800" text-anchor="middle" style="fill:var(--bleu)">${nom}</text>`;}
+  return `<figure>${s}</svg></figure>`;
+}
+function qDroite(niveau=1){
+  const pas=niveau===0?1:niveau===1?choix([1,0.5,2]):choix([0.5,0.1,0.2,5]);
+  const nbPas=alea(10,14);const debut=-alea(3,nbPas-3);
+  const mn=debut*pas,mx=(debut+nbPas)*pas;
+  const r10=x=>Math.round(x*10)/10;
+  const ech=niveau===0?5:niveau===1?choix([5,4]):10;           // une étiquette toutes les ech graduations, comptées depuis 0
+  const etiquettes=[...Array(nbPas+1)].map((_,i)=>debut+i).filter(k=>niveau===2?(k===0||k===ech/2||k===-ech/2):k%ech===0).map(k=>r10(k*pas));
+  const candidats=[...Array(nbPas+1)].map((_,i)=>debut+i).filter(k=>k!==0&&!etiquettes.includes(r10(k*pas))&&(niveau===0||k<0||hasard()<0.3));
+  const k=choix(candidats.length?candidats:[debut+1]);const v=r10(k*pas);
+  const res=D(v.toFixed(1));
+  const nom=choix(["A","B","M","P","K","R"]);
+  return {theme:"Droite graduée",reponse:`${nom}(${nb(res)})`,
+    html:`<p class="consigne">Lire l’abscisse du point ${nom}.</p>${droite(mn,mx,pas,[[nom,v]],{etiquettes})}<div class="ligne">Abscisse de ${nom} : ${champNombre("r1","abscisse",{touches:T})}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};if(qeq(x,opp(res)))return{ok:false,msg:`Le point est ${res.n<0?"à gauche":"à droite"} de 0 : son abscisse est ${res.n<0?"négative":"positive"}.`};return{ok:false,msg:`Cherche d’abord la valeur d’une graduation à partir de deux nombres écrits, puis compte depuis 0.`};},
+    methode:`<p>Entre deux graduations voisines, l’écart est ${nb(D(pas))}. Le point ${nom} est à ${Math.abs(k)} graduation${Math.abs(k)>1?"s":""} ${v<0?"à gauche":"à droite"} de 0.</p><div class="ligne">${pas!==1?`${Math.abs(k)} × ${nb(D(pas))} = ${nb(abs(res))}, donc `:""}${nom} a pour abscisse <b>${nb(res)}</b></div>`,
+    essai:{saisie:[nbtxt(res)],pieges:res.n?[{saisie:[nbtxt(opp(res))]}]:[]}};
+}
+
+// ---------- 3. Comparer, ranger ----------
+function qComparer(niveau=1){
+  if(niveau>=1&&hasard()<0.45){
+    const n=4;let vals;
+    for(;;){vals=[...Array(n)].map(()=>niveau===1?qint(alea(-15,15)):choix([D((nz(-90,90)/10).toFixed(1)),qint(nz(-9,9))]));if(new Set(vals.map(nbtxt)).size===n&&vals.filter(q=>q.n<0).length>=2)break;}
+    const noms=["A","B","C","D"];const croissant=pile();
+    const ordre=[0,1,2,3].sort((i,j)=>(qnum(vals[i])-qnum(vals[j]))*(croissant?1:-1));
+    const lettres=ordre.map(i=>noms[i]);const signeO=croissant?"&lt;":"&gt;";
+    const menuL=(id,r)=>menu(id,r,noms,"Choisis une lettre dans chaque case.");
+    const parAbs=[0,1,2,3].sort((i,j)=>(Math.abs(qnum(vals[i]))-Math.abs(qnum(vals[j])))*(croissant?1:-1)).map(i=>noms[i]);
+    return {theme:"Comparer, ranger",reponse:lettres.join(` ${signeO} `),
+      html:`<p class="consigne">Ranger dans l’ordre ${croissant?"croissant":"décroissant"}.</p><div class="ligne">${vals.map((q,i)=>`<span><b>${noms[i]}</b> = ${nb(q)}</span>`).join(" &nbsp; ")}</div>
+        <div class="ligne">${[0,1,2,3].map(i=>menuL("r"+(i+1),"rang "+(i+1))).join(` ${signeO} `)}</div>`,
+      corriger(){const r=[1,2,3,4].map(i=>valeurChamp("r"+i));if(r.some(x=>!x))return null;if(new Set(r).size<4)return{ok:false,msg:"Chaque lettre doit apparaître une seule fois."};
+        if(r.join()===lettres.join())return{ok:true};if(r.join()===[...lettres].reverse().join())return{ok:false,msg:`C’est l’ordre ${croissant?"décroissant":"croissant"}.`};
+        if(r.join()===parAbs.join())return{ok:false,msg:"Tu as rangé les valeurs absolues. Entre deux nombres négatifs, le plus grand est celui qui a la plus petite valeur absolue."};return{ok:false};},
+      methode:`<p>Sur la droite graduée, le plus petit est le plus à gauche. Entre deux négatifs, le plus grand a la plus petite valeur absolue.</p><div class="ligne">${ordre.map(i=>nb(vals[i])).join(` ${signeO} `)}, soit <b>${lettres.join(` ${signeO} `)}</b>.</div>`,
+      essai:{saisie:lettres,pieges:[{saisie:[...lettres].reverse()}]}};
+  }
+  let a,b;
+  const cas=niveau===0?choix(["contraires","negatifs","negatifs"]):choix(["negatifs","dec","contraires","egal"]);
+  if(cas==="contraires"){a=tirer(niveau);b=opp(tirer(niveau));if(a.n*b.n>0)b=opp(b);}
+  else if(cas==="negatifs"){a=qint(-alea(1,20));do{b=qint(-alea(1,20));}while(qeq(a,b));}
+  else if(cas==="dec"){const base=-alea(1,9);a=D((base-alea(1,9)/10).toFixed(1));b=D((qnum(a)+choix([-0.05,0.05,0.15,-0.15])).toFixed(2));}
+  else{a=tirer(niveau);b=a;}
+  if(pile())[a,b]=[b,a];
+  const rep=qnum(a)<qnum(b)?"<":qnum(a)>qnum(b)?">":"=";
+  return {theme:"Comparer, ranger",reponse:`${nb(a)} ${rep.replace("<","&lt;").replace(">","&gt;")} ${nb(b)}`,
+    html:`<p class="consigne">Choisir le bon signe.</p><div class="ligne">${nb(a)} ${menu("r1","signe",[{v:"<",t:"<"},{v:"=",t:"="},{v:">",t:">"}],"Choisis un signe.")} ${nb(b)}</div>`,
+    corriger(){const v=valeurChamp("r1");if(!v)return null;if(v===rep)return{ok:true};
+      if(a.n<0&&b.n<0&&((Math.abs(qnum(a))<Math.abs(qnum(b)))===(v==="<")))return{ok:false,msg:"Entre deux nombres négatifs, le plus grand est celui qui a la plus petite valeur absolue : il est plus près de 0, donc plus à droite."};
+      if(a.n*b.n<0)return{ok:false,msg:"Un nombre positif est toujours plus grand qu’un nombre négatif : il est à droite de 0."};
+      return{ok:false,msg:"Place les deux nombres sur la droite graduée : le plus grand est le plus à droite."};},
+    methode:`<p>${a.n*b.n<0?"Les deux nombres sont de signes contraires : le plus grand est le positif.":a.n<0&&b.n<0?"Les deux nombres sont négatifs : le plus grand est celui qui a la plus petite valeur absolue.":"On compare leurs positions sur la droite graduée : le plus grand est le plus à droite."}</p><div class="ligne"><b>${nb(a)} ${rep.replace("<","&lt;").replace(">","&gt;")} ${nb(b)}</b></div>`,
+    essai:{saisie:[rep],pieges:rep==="="?[]:[{saisie:[rep==="<"?">":"<"]}]}};
+}
+
+// ---------- 4. Additionner ----------
+function qAddition(niveau=1){
+  const dec3=()=>D((nz(-99,99)/10).toFixed(1));
+  const termes=niveau===2&&pile()?[dec3(),dec3(),dec3()]:[tirer(niveau),tirer(niveau)];
+  if(niveau===0&&termes.every(t=>t.n>0)) termes[1]=opp(termes[1]);
+  const src=termes.map((t,i)=>i===0?nbtxt(t):ecr(t)).join("+");
+  const res=termes.reduce((s,t)=>qadd(s,t),qint(0));
+  const pieges=[];
+  if(termes.length===2){const [a,b]=termes;if(a.n*b.n<0) pieges.push({v:qadd(abs(a),abs(b)),m:"Les deux flèches vont en sens contraires : elles se compensent en partie. On fait la différence des distances à zéro."},{v:opp(res),m:`Le résultat a le signe du nombre qui a la plus grande distance à zéro, ici ${nb(Math.abs(qnum(a))>Math.abs(qnum(b))?a:b)}.`});
+    if(a.n<0&&b.n<0) pieges.push({v:abs(res),m:"Deux flèches vers la gauche : le résultat est négatif."});}
+  return {theme:"Additionner",reponse:nb(res),
+    html:`<p class="consigne">Calculer.</p><div class="ligne">${m(src)} = ${champNombre("r1","résultat",{touches:T})}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.m};return{ok:false};},
+    methode:`<p>On enchaîne les mouvements : on part de 0 et on pose les flèches bout à bout.</p>${fleches(qint(0),termes,{titre:`On arrive en ${nb(res)}.`})}<div class="ligne">${m(src)} = <b>${nb(res)}</b></div>`,
+    essai:{saisie:[nbtxt(res)],pieges:pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[nbtxt(p.v)]}))}};
+}
+
+// ---------- 5. Soustraire ----------
+function qSoustraction(niveau=1){
+  let a=tirer(niveau),b=tirer(niveau);
+  if(niveau===0&&b.n>0&&pile()) b=opp(b);
+  const src=`${nbtxt(a)}-${ecr(b,niveau>0&&b.n>0&&pile())}`;
+  const somme=`${nbtxt(a)}+${ecr(opp(b))}`;
+  const res=qsub(a,b);
+  const pieges=[{v:qadd(a,b),m:`Soustraire ${nb(b)}, c’est ajouter son opposé, ${nb(opp(b))}. Il faut changer le signe du nombre soustrait.`}];
+  if(b.n<0) pieges.push({v:qsub(a,abs(b)),m:`On soustrait un nombre négatif : on ajoute son opposé, ${nb(opp(b))}. Le résultat augmente.`});
+  return {theme:"Soustraire",reponse:nb(res),
+    html:`<p class="consigne">Calculer.</p><div class="ligne">${m(src)} = ${champNombre("r1","résultat",{touches:T})}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.m};return{ok:false};},
+    methode:`<p>Soustraire un nombre, c’est ajouter son opposé.</p><div class="ligne">${m(src)} = ${m(somme)} = <b>${nb(res)}</b></div>${fleches(qint(0),[a,opp(b)],{titre:`Flèche ${nb(a)}, puis flèche ${nb(opp(b))} : on arrive en ${nb(res)}.`})}`,
+    essai:{saisie:[nbtxt(res)],pieges:pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[nbtxt(p.v)]}))}};
+}
+
+// ---------- 6. Sommes et différences (transformer en somme) ----------
+function qExpressions(niveau=1){
+  let src;
+  const n=()=>tirer(niveau===2?1:niveau);
+  if(niveau===0){const a=n(),b=n(),c=n();src=`${nbtxt(a)}+${ecr(b)}-${ecr(c)}`;}
+  else if(niveau===1){const a=n(),b=n(),c=n(),d=n();src=choix([`${ecr(a,true)}+${ecr(b)}-${ecr(c)}`,`${nbtxt(a)}-${ecr(b)}-${ecr(c)}+${ecr(d)}`,`${ecr(a)}-${ecr(b)}+${ecr(c)}`]);}
+  else{
+    const a=alea(5,20),b=alea(2,9),c=alea(2,9),d=alea(2,6),e=alea(2,6);
+    src=choix([`${a}-(${b}+${c})`,`${b}-${c}*${d}`,`${ecr(D((nz(-99,99)/10).toFixed(1)))}-${ecr(D((nz(-99,99)/10).toFixed(1)))}+${ecr(D((nz(-99,99)/10).toFixed(1)))}`,`-${a}+${d}*${e}-${b}`,`${b}-(${c}-${a})`]);
+  }
+  const res=P(src)[""]||qint(0);
+  const a=parseExpr(src);
+  const pieges=[];
+  if(/^\d+-\(\d+\+\d+\)$/.test(src)){const [x,y,z]=src.match(/\d+/g).map(Number);pieges.push({v:qint(x-y+z),m:`Les parenthèses regroupent le nombre à soustraire : on calcule d’abord ${y} + ${z}.`});}
+  if(/^\d+-\d+\*\d+$/.test(src)){const [x,y,z]=src.match(/\d+/g).map(Number);pieges.push({v:qint((x-y)*z),m:"La multiplication passe avant la soustraction."});}
+  // somme transformée
+  let transf="";
+  if(a.k==="somme"&&!src.includes("*")&&!/\(\d+[+-]/.test(src)){
+    transf=a.termes.map((t,i)=>{const v=poly(t.e)[""]||qint(0);const w=t.s<0?opp(v):v;return i===0?nb(w):` + ${w.n<0?`(${nb(w)})`:nb(w)}`;}).join("");
+  }
+  return {theme:"Sommes et différences",reponse:nb(res),
+    html:`<p class="consigne">Calculer${transf?" en transformant d’abord les soustractions en additions":""}.</p><div class="ligne">${m(src)} = ${champNombre("r1","résultat",{touches:T})}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.m};return{ok:false,msg:"Remplace chaque soustraction par l’addition de l’opposé, puis calcule de gauche à droite."};},
+    methode:`<p>Deux réflexes : transformer chaque soustraction en addition de l’opposé, puis calculer de gauche à droite (les parenthèses et les multiplications d’abord).</p>
+      <div class="ligne">${m(src)}</div>${transf?`<div class="ligne">= ${transf}</div>`:""}<div class="ligne">= <b>${nb(res)}</b></div>`,
+    essai:{saisie:[nbtxt(res)],pieges:pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[nbtxt(p.v)]}))}};
+}
+
+// ---------- 7. Nombre manquant ----------
+function qManquant(niveau=1){
+  const a=tirer(niveau),x=tirer(niveau);
+  const forme=choix(niveau===0?["a+?","?+a"]:["a+?","?+a","a-?","?-a"]);
+  let c,texte;
+  if(forme==="a+?"){c=qadd(a,x);texte=`${ecrA(a)} + … = ${nb(c)}`;}
+  if(forme==="?+a"){c=qadd(x,a);texte=`… + ${ecrA(a)} = ${nb(c)}`;}
+  if(forme==="a-?"){c=qsub(a,x);texte=`${ecrA(a)} − … = ${nb(c)}`;}
+  if(forme==="?-a"){c=qsub(x,a);texte=`… − ${ecrA(a)} = ${nb(c)}`;}
+  const aff=texte.replace(/\(-/g,"(−");
+  const pieges=[{v:opp(x),m:"Vérifie en remplaçant les pointillés par ta réponse : l’égalité doit être vraie."}];
+  if(forme==="a+?"||forme==="?+a") pieges.push({v:qadd(c,a),m:`Le nombre cherché est la différence ${nb(c)} − ${nb(a)} : c’est la définition de la soustraction.`});
+  return {theme:"Nombre manquant",reponse:nb(x),
+    html:`<p class="consigne">Compléter.</p><div class="ligne">${aff.replace("…",champNombre("r1","nombre manquant",{touches:T}))}</div>`,
+    corriger(){const y=lireNombre("r1");if(!y)return null;if(qeq(y,x))return{ok:true};for(const p of pieges)if(qeq(y,p.v))return{ok:false,msg:p.m};return{ok:false};},
+    methode:`<p>${forme==="a+?"||forme==="?+a"?`Le nombre cherché est ${nb(c)} − ${ecrA(a)}, par définition de la différence.`:forme==="a-?"?`On cherche le nombre qu’on soustrait : c’est ${ecrA(a)} − ${ecrA(c)}.`:`Le nombre cherché vaut ${nb(c)} + ${ecrA(a)}.`}</p><div class="ligne">Le nombre manquant est <b>${nb(x)}</b></div><p>Contrôle : ${aff.replace("…",ecrA(x))}.</p>`,
+    essai:{saisie:[nbtxt(x)],pieges:pieges.filter(p=>!qeq(p.v,x)).map(p=>({saisie:[nbtxt(p.v)]}))}};
+}
+
+// ---------- 8. Problèmes ----------
+function qProblemes(niveau=1){
+  const t=choix(niveau===0?["baisse","hausse","etage"]:niveau===1?["variation","baisse","etage","compte"]:["variation","altitude","compte","variation"]);
+  let texte,res,unite,calcul,pieges=[];
+  const dec=niveau===2;
+  if(t==="baisse"||t==="hausse"){const d=qint(alea(-8,12)),v=qint(alea(3,15));const f=t==="baisse"?qsub(d,v):qadd(d,v);
+    texte=`Le matin, il fait ${nb(d)} °C. La température ${t==="baisse"?"baisse":"monte"} de ${nb(v)} °C. Quelle est la nouvelle température${QM}`;res=f;unite="°C";calcul=`${nb(d)} °C ${t==="baisse"?"−":"+"} ${nb(v)} °C = <b>${nb(f)} °C</b>`;
+    pieges.push({v:t==="baisse"?qadd(d,v):qsub(d,v),m:t==="baisse"?"La température baisse : on soustrait.":"La température monte : on ajoute."});}
+  if(t==="variation"){const d=dec?D((nz(-90,90)/10).toFixed(1)):qint(alea(-12,8)),f=dec?D((nz(-90,90)/10).toFixed(1)):qint(alea(-10,15));
+    texte=`La température passe de ${nb(d)} °C à ${nb(f)} °C. Calculer sa variation (température finale − température initiale).`;res=qsub(f,d);unite="°C";const UA=q=>q.n<0?`(${nb(q)} °C)`:`${nb(q)} °C`;calcul=`${nb(f)} °C − ${UA(d)} = ${nb(f)} °C + ${UA(opp(d))} = <b>${nb(res)} °C</b>`;
+    pieges.push({v:opp(res),m:"La variation est température finale − température initiale, dans cet ordre."},{v:qsub(f,abs(d)),m:`Soustraire ${nb(d)}, c’est ajouter son opposé, ${nb(opp(d))}.`});}
+  if(t==="etage"){const d=qint(alea(-3,6)),v=nz(-8,8);const f=qadd(d,qint(v));
+    texte=`Un ascenseur part de l’étage ${nb(d)} (0 est le rez-de-chaussée, les étages négatifs sont en sous-sol). Il ${v>0?"monte":"descend"} de ${Math.abs(v)} étage${Math.abs(v)>1?"s":""}. À quel étage arrive-t-il${QM}`;res=f;unite="";calcul=`${nb(d)} + ${ecrA(qint(v))} = <b>${nb(f)}</b>`;pieges.push({v:qsub(d,qint(v)),m:v>0?"Il monte : on ajoute.":"Il descend : on soustrait."});}
+  if(t==="compte"){const s=dec?D((alea(-500,500)/10).toFixed(1)):qint(alea(-40,60)),dep=dec?D((alea(100,900)/10).toFixed(1)):qint(alea(20,90));const f=qsub(s,dep);
+    texte=`Le solde d’un compte est de ${nb(s)} €. On paie ${nb(dep)} €. Quel est le nouveau solde${QM}`;res=f;unite="€";calcul=`${nb(s)} € − ${nb(dep)} € = <b>${nb(f)} €</b>`;pieges.push({v:opp(f),m:"Vérifie le signe : le solde est négatif quand on doit plus qu’on ne possède."});}
+  if(t==="altitude"){const p=-alea(20,180),h=alea(200,900);
+    texte=`Un sous-marin est à l’altitude ${p} m (sous le niveau de la mer). Un avion vole à l’altitude ${h} m, juste au-dessus. Quelle est la différence d’altitude entre l’avion et le sous-marin${QM}`;res=qint(h-p);unite="m";calcul=`${h} m − (${nb(qint(p))} m) = ${h} m + ${-p} m = <b>${h-p} m</b>`;pieges.push({v:qint(h+p),m:`On soustrait l’altitude du sous-marin, ${nb(qint(p))} : soustraire un négatif, c’est ajouter son opposé.`});}
+  return {theme:"Problèmes",reponse:`${nb(res)} ${unite}`,
+    html:`<p class="consigne">${texte}</p><div class="ligne">${champNombre("r1","réponse",{touches:T})} ${unite}</div>`,
+    corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.m};return{ok:false};},
+    methode:`<div class="ligne">${calcul}</div>`,
+    essai:{saisie:[nbtxt(res)],pieges:pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[nbtxt(p.v)]}))}};
+}
+
+// ---------- 9. Repérage dans le plan ----------
+function repere(points,{xmin=-6,xmax=6,ymin=-5,ymax=5}={}){
+  const W=320,H=Math.round(W*(ymax-ymin+1)/(xmax-xmin+1)),u=(W-30)/(xmax-xmin);
+  const X=x=>15+(x-xmin)*u,Y=y=>H-15-(y-ymin)*u;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Repère du plan">`;
+  for(let x=xmin;x<=xmax;x++)s+=`<line x1="${X(x)}" y1="${Y(ymin)}" x2="${X(x)}" y2="${Y(ymax)}" stroke="#DCE1E6"/>`;
+  for(let y=ymin;y<=ymax;y++)s+=`<line x1="${X(xmin)}" y1="${Y(y)}" x2="${X(xmax)}" y2="${Y(y)}" stroke="#DCE1E6"/>`;
+  s+=`<line x1="${X(xmin)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(0)}" stroke="#223" stroke-width="1.6"/><line x1="${X(0)}" y1="${Y(ymin)}" x2="${X(0)}" y2="${Y(ymax)}" stroke="#223" stroke-width="1.6"/>`;
+  s+=`<text x="${X(1)}" y="${Y(0)+15}" font-size="12" text-anchor="middle">1</text><text x="${X(0)-8}" y="${Y(1)+4}" font-size="12" text-anchor="end">1</text><text x="${X(0)-8}" y="${Y(0)+15}" font-size="12" text-anchor="end">0</text>`;
+  for(const [nom,x,y] of points)s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="4.5" style="fill:var(--bleu)"/><text x="${X(x)+7}" y="${Y(y)-7}" font-size="14" font-weight="800" style="fill:var(--bleu)">${nom}</text>`;
+  return `<figure>${s}</svg></figure>`;
+}
+function qRepere(niveau=1){
+  const noms=melanger(["A","B","C","D","E","F","G"]);
+  const pts=[];while(pts.length<4){const x=alea(-5,5),y=alea(-4,4);if(niveau===0&&(x===0||y===0))continue;if(!pts.some(p=>p[1]===x&&p[2]===y))pts.push([noms[pts.length],x,y]);}
+  if(niveau>=1&&!pts.some(p=>p[1]===0||p[2]===0)) pts[3]=[pts[3][0],pile()?0:pts[3][1],pts[3][1]===0?pts[3][2]:0];
+  if(niveau===2&&pile()){
+    const cible=choix(pts);
+    return {theme:"Repérage dans le plan",reponse:cible[0],
+      html:`<p class="consigne">Quel point a pour coordonnées (${nb(qint(cible[1]))} ; ${nb(qint(cible[2]))})${QM}</p>${repere(pts)}<div class="ligne">${menu("r1","point",pts.map(p=>p[0]).sort(),"Choisis un point.")}</div>`,
+      corriger(){const v=valeurChamp("r1");if(!v)return null;if(v===cible[0])return{ok:true};const inv=pts.find(p=>p[1]===cible[2]&&p[2]===cible[1]);if(inv&&v===inv[0])return{ok:false,msg:"L’abscisse se lit d’abord, sur l’axe horizontal ; l’ordonnée ensuite, sur l’axe vertical."};return{ok:false};},
+      methode:`<p>On part de l’origine : ${nb(qint(cible[1]))} sur l’axe horizontal (abscisse), puis ${nb(qint(cible[2]))} sur l’axe vertical (ordonnée). C’est le point <b>${cible[0]}</b>.</p>`,
+      essai:{saisie:[cible[0]],pieges:[]}};
+  }
+  const cible=choix(pts);
+  return {theme:"Repérage dans le plan",reponse:`${cible[0]}(${nb(qint(cible[1]))} ; ${nb(qint(cible[2]))})`,
+    html:`<p class="consigne">Lire les coordonnées du point ${cible[0]}.</p>${repere(pts)}<div class="ligne">Abscisse de ${cible[0]} : ${champNombre("r1","abscisse",{touches:T})}</div><div class="ligne">Ordonnée de ${cible[0]} : ${champNombre("r2","ordonnée",{touches:T})}</div>`,
+    corriger(){const x=lireNombre("r1"),y=lireNombre("r2");if(!x||!y)return null;if(qeq(x,qint(cible[1]))&&qeq(y,qint(cible[2])))return{ok:true};
+      if(qeq(x,qint(cible[2]))&&qeq(y,qint(cible[1])))return{ok:false,msg:"Abscisse d’abord (axe horizontal), ordonnée ensuite (axe vertical)."};
+      if(Math.abs(qnum(x))===Math.abs(cible[1])&&Math.abs(qnum(y))===Math.abs(cible[2]))return{ok:false,msg:"Vérifie les signes : à gauche de l’axe vertical, l’abscisse est négative ; sous l’axe horizontal, l’ordonnée est négative."};
+      return{ok:false};},
+    methode:`<p>Abscisse : on lit sur l’axe horizontal, ${cible[1]<0?"à gauche de 0 : elle est négative":cible[1]>0?"à droite de 0 : elle est positive":"le point est sur l’axe vertical : elle vaut 0"}. Ordonnée : sur l’axe vertical, ${cible[2]<0?"sous 0 : elle est négative":cible[2]>0?"au-dessus de 0 : elle est positive":"le point est sur l’axe horizontal : elle vaut 0"}.</p><div class="ligne"><b>${cible[0]}(${nb(qint(cible[1]))} ; ${nb(qint(cible[2]))})</b></div>`,
+    essai:{saisie:[String(cible[1]),String(cible[2])],pieges:cible[1]!==cible[2]?[{saisie:[String(cible[2]),String(cible[1])]}]:[]}};
+}
+
+const CONFIG={
+  cle:"relatifs-5e-jeu-progression-v1",
+  revision:1,
+  themes:[
+    {id:"oppose",libelle:"Opposé, valeur absolue",gen:qOppose,piste:"L’opposé : même longueur de flèche, sens contraire. La valeur absolue : la longueur de la flèche, toujours positive."},
+    {id:"droite",libelle:"Droite graduée",gen:qDroite,piste:"Trouve la valeur d’une graduation, puis compte depuis 0. À gauche de 0, les nombres sont négatifs."},
+    {id:"comparer",libelle:"Comparer, ranger",gen:qComparer,piste:"Le plus grand est le plus à droite sur la droite graduée. Entre deux négatifs, le plus grand est le plus proche de 0."},
+    {id:"addition",libelle:"Additionner",gen:qAddition,piste:"Pose les flèches bout à bout en partant de 0 : la dernière flèche arrive sur le résultat."},
+    {id:"soustraction",libelle:"Soustraire",gen:qSoustraction,piste:"Soustraire un nombre, c’est ajouter son opposé."},
+    {id:"expressions",libelle:"Sommes et différences",gen:qExpressions,piste:"Transforme chaque soustraction en addition de l’opposé, puis calcule de gauche à droite."},
+    {id:"manquant",libelle:"Nombre manquant",gen:qManquant,piste:"Le nombre cherché dans … + a = c est la différence c − a. Contrôle en remplaçant."},
+    {id:"problemes",libelle:"Problèmes",gen:qProblemes,piste:"Traduis la situation par une addition ou une soustraction de relatifs, puis contrôle le signe du résultat.",bonus:15},
+    {id:"repere",libelle:"Repérage dans le plan",gen:qRepere,piste:"Abscisse d’abord, sur l’axe horizontal ; ordonnée ensuite, sur l’axe vertical. Attention aux signes."},
+  ]
+};
+
+// ---------- surprises communes (blagues, « Le savais-tu ? », énigmes) ----------
+// {id, type:"blague"|"savais"|"enigme", themes:[ids]|null, texte, reponse?}
+const SURPRISES_COMMUNES=[
+  {id:"c-devoirs",type:"blague",texte:"— Papa, tu peux m’aider pour mes devoirs de maths ? — Non, ce ne serait pas juste. — Je sais, mais essaie quand même !"},
+  {id:"c-sante",type:"blague",texte:"Pourquoi les maths sont-elles bonnes pour la santé ? Parce qu’on y fait beaucoup d’exercices !"},
+  {id:"c-livre",type:"blague",texte:"Pourquoi le livre de maths est-il triste ? Parce qu’il a trop de problèmes."},
+  {id:"c-zero-huit",type:"blague",texte:"Que dit le 0 au 8 ? « Oh, la belle ceinture ! »"},
+  {id:"c-egal",type:"savais",texte:"Le signe = a été inventé en 1557 par le Gallois Robert Recorde. Il a choisi deux traits parallèles de même longueur, « parce que deux choses ne peuvent pas être plus égales »."},
+  {id:"c-zero",type:"savais",texte:"Les mots « zéro » et « chiffre » viennent tous les deux du même mot arabe, <i>ṣifr</i>, qui veut dire « vide »."},
+  {id:"c-fois",type:"savais",texte:"Le signe × de la multiplication a été popularisé en 1631 par le mathématicien anglais William Oughtred."},
+  {id:"c-erreur",type:"savais",texte:"Se tromper puis comprendre son erreur est une très bonne façon d’apprendre. C’est pour cela qu’après une erreur, l’applet te propose une question du même type."},
+  {id:"c-escargot",type:"enigme",texte:"Un escargot est au fond d’un puits de 10 m. Chaque jour, il monte de 3 m ; chaque nuit, il redescend de 2 m. Au bout de combien de jours sort-il du puits ?",reponse:"Le 8<sup>e</sup> jour. Au matin du 8<sup>e</sup> jour, il est à 7 m ; il monte de 3 m et atteint le bord avant de redescendre."},
+  {id:"c-soustraire",type:"enigme",texte:"Combien de fois peut-on soustraire 5 de 25 ?",reponse:"Une seule fois : après, on ne soustrait plus 5 de 25, mais 5 de 20 !"},
+  {id:"c-deux-chiffres",type:"enigme",texte:"Je suis un nombre à deux chiffres. Mon chiffre des dizaines est le double de mon chiffre des unités, et la somme de mes chiffres est 9. Qui suis-je ?",reponse:"63 : 6 est le double de 3, et 6 + 3 = 9."},
+  {id:"c-comble",type:"blague",texte:"Quel est le comble pour un professeur de mathématiques ? Avoir des problèmes à la maison… et ne pas pouvoir les mettre en équation !"},
+];
+
+const SURPRISES_APPLET=[
+  {id:"r-vostok",type:"savais",themes:["comparer","problemes"],texte:"La température la plus basse jamais mesurée sous abri est −89,2 °C, à la station Vostok, en Antarctique, en 1983."},
+  {id:"r-mer-morte",type:"savais",themes:["problemes","droite"],texte:"Les rives de la mer Morte sont le point le plus bas des terres émergées : environ −440 m, c’est-à-dire 440 m sous le niveau de la mer. Et ce niveau baisse d’environ 1 m par an !"},
+  {id:"r-descartes",type:"savais",themes:["repere"],texte:"On dit « coordonnées cartésiennes » en l’honneur du Français René Descartes (1596-1650), Avec Pierre de Fermat, il a eu l’idée de faire de la géométrie avec des calculs, en associant des nombres aux points."},
+  {id:"r-absurdes",type:"savais",themes:["addition","soustraction","oppose"],texte:"Au XVI<sup>e</sup> siècle, le mathématicien allemand Michael Stifel appelait les nombres négatifs des « nombres absurdes ». Aujourd’hui, tu les utilises sans problème !"},
+  {id:"r-baguettes",type:"savais",themes:["addition","expressions"],texte:"Il y a près de 2 000 ans, dans la Chine ancienne, les calculateurs utilisaient des baguettes rouges pour les nombres positifs et des baguettes noires pour les nombres négatifs."},
+  {id:"r-thermometre",type:"blague",themes:["comparer","droite"],texte:"Pourquoi le thermomètre a-t-il de bonnes notes en hiver ? Parce qu’il sait très bien compter en dessous de zéro !"},
+  {id:"r-oppose",type:"blague",themes:["oppose"],texte:"−7 dit à +7 : « On a des avis opposés… mais la même distance à zéro. On reste amis ? »"},
+  {id:"r-meteo",type:"enigme",themes:["addition","problemes","soustraction"],texte:"Le matin, il fait −4 °C. La température monte de 7 °C, puis baisse de 5 °C. Quelle température fait-il le soir ?",reponse:"−4 + 7 − 5 = −2. Il fait −2 °C."},
+  {id:"r-plus-grand",type:"enigme",themes:["comparer"],texte:"Quel est le plus grand nombre entier strictement négatif ?",reponse:"−1. Les autres entiers strictement négatifs (−2, −3…) sont plus petits. Attention : 0 est à la fois positif et négatif, mais il n’est pas strictement négatif."},
+  {id:"r-manquant",type:"enigme",themes:["manquant"],texte:"J’ajoute −8 à un nombre et je trouve 0. Quel est ce nombre ?",reponse:"8, l’opposé de −8 : 8 + (−8) = 0."},
+];
+
+// ---------- moteur commun (séries, coupes, jokers, reprise) ----------
+// Attend : CONFIG = {cle, revision, themes:[{id,libelle,gen,piste,bonus?}]}
+const gens=Object.fromEntries(CONFIG.themes.map(t=>[t.id,t.gen]));
+const pistes=Object.fromEntries(CONFIG.themes.map(t=>[t.id,t.piste]));
+const nomsNiveaux=["Bases","Entraînement","Défi"];
+const nomsCoupes=["Bronze","Argent","Or"];
+const pointsParNiveau=[10,20,30];
+const secondesBonusParNiveau=CONFIG.secondesBonus||[30,45,60];
+const pointsBonus=5;
+const taillePalier=5;
+
+function tirerQuestion(mode,niveau,graine,themeImpose=null){
+  const hasardHabituel=hasard;
+  hasard=()=>{
+    graine=(Math.imul(graine,1664525)+1013904223)>>>0;
+    return graine/2**32;
+  };
+  try {
+    themeQuestion=themeImpose&&Object.hasOwn(gens,themeImpose)?themeImpose:mode==="melange"?choix(Object.keys(gens)):mode;
+    return gens[themeQuestion](niveau);
+  } finally {
+    hasard=hasardHabituel;
+  }
+}
+const $=id=>document.getElementById(id);
+let themeQuestion=null,courant=null,repondu=false,vueMethode=false;
+const recentes=[];
+$("barreThemes").innerHTML=`<button data-mode="melange" aria-pressed="true">Tout mélanger</button>`+
+  CONFIG.themes.map(t=>`<button data-mode="${t.id}" aria-pressed="false">${t.libelle}</button>`).join("");
+const coupes=[...document.querySelectorAll("[data-coupe]")];
+const boutonsTheme=[...document.querySelectorAll("[data-mode]")];
+$("themeMobile").replaceChildren(...boutonsTheme.map(b=>new Option(b.textContent,b.dataset.mode)));
+
+const SURPRISES=[...SURPRISES_APPLET,...SURPRISES_COMMUNES];
+const idsSurprises=new Set(SURPRISES.map(x=>x.id));
+const titresSurprise={blague:"Blague",savais:"Le savais-tu ?",enigme:"Énigme"};
+const iconesSurprise={blague:"😄",savais:"💡",enigme:"🧩"};
+const objectifDuJour=10;
+const seuilSurpriseGarantie=6, chanceSurprise=1/6, jokersMaxPerseverance=3, justesPourJoker=10, jokersMaxEtoiles=3;
+const libelles=Object.fromEntries([["melange","Tout mélanger"],...CONFIG.themes.map(t=>[t.id,t.libelle])]);
+function progressionInitiale(bonusRapide=false){
+  return {
+    points:0,justes:0,total:0,jokers:1,bonusRapide,mode:"melange",questionOuverte:null,reprise:null,
+    carnet:[],perseverance:0,secheresse:0,jours:0,dernierJour:"",justesDuJour:0,
+    themes:Object.fromEntries(["melange",...Object.keys(gens)].map(nom=>[nom,{niveau:0,serie:0,coupes:[false,false,false],record:0,aRattraper:0,rattrapageFait:false,erreursSuite:0,etoiles:0,recordAnnonce:false}]))
+  };
+}
+function ouvrirProgression(){
+  const initial=progressionInitiale();
+  try {
+    const sauvegarde=JSON.parse(localStorage.getItem(CONFIG.cle));
+    if(!sauvegarde) return initial;
+    initial.bonusRapide=sauvegarde.bonusRapide===true;
+    if(typeof sauvegarde.mode==="string"&&Object.hasOwn(initial.themes,sauvegarde.mode)) initial.mode=sauvegarde.mode;
+    if(typeof sauvegarde.reprise==="string"&&Object.hasOwn(gens,sauvegarde.reprise)) initial.reprise=sauvegarde.reprise;
+    for(const champ of ["points","justes","total","jokers","perseverance","secheresse","jours","justesDuJour"]){
+      if(Number.isSafeInteger(sauvegarde[champ])&&sauvegarde[champ]>=0) initial[champ]=sauvegarde[champ];
+    }
+    if(typeof sauvegarde.dernierJour==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(sauvegarde.dernierJour)) initial.dernierJour=sauvegarde.dernierJour;
+    if(Array.isArray(sauvegarde.carnet)) initial.carnet=[...new Set(sauvegarde.carnet.filter(id=>typeof id==="string"&&idsSurprises.has(id)))];
+    for(const [nom,suivi] of Object.entries(initial.themes)){
+      const reprise=sauvegarde.themes?.[nom];
+      if(!Number.isInteger(reprise?.niveau)||!nomsNiveaux[reprise.niveau]) continue;
+      suivi.niveau=reprise.niveau;
+      if(Number.isSafeInteger(reprise.serie)&&reprise.serie>=0) suivi.serie=reprise.serie;
+      suivi.coupes=suivi.coupes.map((_,i)=>reprise.coupes?.[i]===true);
+      for(const champ of ["record","aRattraper","erreursSuite"]) if(Number.isSafeInteger(reprise[champ])&&reprise[champ]>=0) suivi[champ]=reprise[champ];
+      suivi.rattrapageFait=reprise.rattrapageFait===true;
+      if(Number.isSafeInteger(reprise.etoiles)&&reprise.etoiles>=0&&suivi.coupes[2]) suivi.etoiles=reprise.etoiles;
+      // Sauvegarde antérieure : une série qui détient déjà le record a eu son annonce.
+      suivi.recordAnnonce=typeof reprise.recordAnnonce==="boolean"?reprise.recordAnnonce:suivi.serie>0&&suivi.serie>=suivi.record;
+      suivi.record=Math.max(suivi.record,suivi.serie);
+      if(suivi.serie>0) suivi.aRattraper=0;
+    }
+    const question=sauvegarde.questionOuverte;
+    const progression=initial.themes[initial.mode];
+    if(question?.revision===CONFIG.revision&&question.mode===initial.mode&&question.niveau===progression.niveau
+        &&Number.isInteger(question.graine)&&question.graine>=0&&question.graine<2**32
+        &&Number.isSafeInteger(question.depuis)&&question.depuis>0){
+      initial.questionOuverte={
+        revision:CONFIG.revision,mode:question.mode,niveau:question.niveau,graine:question.graine,
+        depuis:question.depuis,methode:question.methode===true,
+        theme:typeof question.theme==="string"&&Object.hasOwn(gens,question.theme)?question.theme:null,
+        saisie:Array.isArray(question.saisie)?question.saisie.slice(0,6):[]
+      };
+      if(initial.questionOuverte.methode){progression.serie=0;progression.aRattraper=0;}
+    } else if(question) {
+      // Une question d'une version antérieure ne peut pas être retrouvée.
+      progression.serie=0;
+      progression.aRattraper=0;
+    }
+  } catch {
+    // Certains navigateurs ou aperçus locaux désactivent le stockage.
+  }
+  return initial;
+}
+
+const partie=ouvrirProgression();
+const suivi=()=>partie.themes[partie.mode];
+const objectif=()=>taillePalier*(Math.floor(suivi().serie/taillePalier)+1);
+
+function sauvegarderProgression(){
+  try {localStorage.setItem(CONFIG.cle,JSON.stringify(partie));} catch {
+    // Le jeu reste utilisable pendant la session.
+  }
+}
+function animer(element,images,duree){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  element.animate?.(images,{duration:duree,easing:"ease-out"});
+}
+
+function nouvelle(placerFocus=false){
+  const {mode}=partie;
+  const niveau=suivi().niveau;
+  const theme=partie.reprise&&(mode==="melange"||mode===partie.reprise)?partie.reprise:null;
+  partie.reprise=null;
+  let graine;
+  for(let essai=0;essai<6;essai++){
+    graine=Math.floor(Math.random()*2**32);
+    courant=tirerQuestion(mode,niveau,graine,theme);
+    if(!recentes.includes(courant.html)) break;
+  }
+  partie.questionOuverte={revision:CONFIG.revision,mode,niveau,graine,theme,depuis:Date.now(),methode:false,saisie:[]};
+  afficherQuestion(placerFocus);
+}
+function afficherQuestion(placerFocus=false){
+  const {methode,saisie}=partie.questionOuverte;
+  repondu=false;
+  vueMethode=methode;
+  recentes.push(courant.html);
+  if(recentes.length>6) recentes.shift();
+  $("theme").textContent=courant.theme;
+  if(partie.questionOuverte.theme){
+    const note=document.createElement("span");
+    note.className="semblable";
+    note.textContent=" · question semblable pour appliquer la méthode";
+    $("theme").append(note);
+  }
+  $("question").innerHTML=courant.html;
+  $("question").querySelectorAll("input,select").forEach((champ,i)=>{
+    const valeur=saisie[i];
+    if(typeof valeur!=="string") return;
+    if(champ.matches("select")&&![...champ.options].some(option=>option.value===valeur)) return;
+    champ.value=valeur.slice(0,40);
+    if(champ.dataset.type==="expr") apercu(champ);
+  });
+  $("retour").innerHTML="";
+  $("zoneMethode").innerHTML=methode?`<div class="methode">${courant.methode}</div>`:"";
+  $("bValider").textContent="Vérifier";
+  $("bNouveau").hidden=false;
+  $("aidePassage").hidden=false;
+  maj();
+  sauvegarderProgression();
+  animer($("question"),[{opacity:.4,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],180);
+  if(placerFocus) $("question").querySelector("input,select")?.focus();
+}
+const medailles=["🥉","🥈","🥇"];
+const motEtoile=n=>`${n} ${n>1?"étoiles":"étoile"} d’or`;
+function majCarnet(){
+  $("nCarnet").textContent=partie.carnet.length;
+  $("totalCarnet").textContent=SURPRISES.length;
+  if(!$("carnet").open) return;
+  const vues=SURPRISES.filter(x=>partie.carnet.includes(x.id));
+  $("listeCarnet").innerHTML=vues.length?vues.map(x=>`<li><span aria-hidden="true">${iconesSurprise[x.type]}</span> <b>${titresSurprise[x.type]}</b> ${typo(x.texte)}${x.reponse?`<details><summary>Voir la réponse</summary>${typo(x.reponse)}</details>`:""}</li>`).join("")
+    :"<li>Ton carnet est vide pour l’instant. Les surprises arrivent au fil des bonnes réponses.</li>";
+}
+function maj(){
+  const {niveau,serie,coupes:gagnees,record}=suivi();
+  for(const bouton of boutonsTheme){
+    const {coupes:gagne,etoiles:e}=partie.themes[bouton.dataset.mode];
+    const m=gagne.map((g,i)=>g?medailles[i]:"").join("")+(e?`⭐${e}`:"");
+    const lu=gagne.map((g,i)=>g?nomsCoupes[i]:"").filter(Boolean).join(", ")+(e?`, ${motEtoile(e)}`:"");
+    bouton.innerHTML=libelles[bouton.dataset.mode]+(m?` <span class="medailles" aria-label="coupes gagnées : ${lu}">${m}</span>`:"");
+  }
+  for(const option of $("themeMobile").options){
+    const {coupes:gagne,etoiles:e}=partie.themes[option.value];
+    const m=gagne.map((g,i)=>g?medailles[i]:"").join("")+(e?`⭐${e}`:"");
+    option.textContent=(m?m+" ":"")+libelles[option.value]; // médailles devant : visibles même si le nom est coupé
+  }
+  $("nomThemeCoupes").textContent=libelles[partie.mode];
+  $("record").textContent=record>0?" · record "+record:"";
+  $("nJours").textContent=partie.jours;
+  $("blocJours").hidden=partie.jours===0;
+  const aujourdhui=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;})();
+  const n=partie.dernierJour===aujourdhui?partie.justesDuJour:0;
+  $("objectifJour").textContent=n>=objectifDuJour?`objectif du jour atteint`:`${n} / ${objectifDuJour} aujourd’hui`;
+  $("motJours").textContent=partie.jours>1?"jours":"jour";
+  $("blocJours").title=partie.jours+" "+(partie.jours>1?"jours":"jour")+" d’entraînement";
+  majCarnet();
+  $("themeMobile").value=partie.mode;
+  for(const bouton of boutonsTheme) bouton.setAttribute("aria-pressed",String(bouton.dataset.mode===partie.mode));
+  $("niveau").value=niveau;
+  $("bonusRapide").checked=partie.bonusRapide;
+  $("nJuste").textContent=partie.justes;
+  $("nTotal").textContent=partie.total;
+  $("nPoints").textContent=partie.points;
+  $("nSerie").textContent=serie;
+  $("nObjectif").textContent=objectif();
+  $("progression").max=objectif();
+  $("progression").value=serie;
+  const boutonJoker=$("bJoker");
+  boutonJoker.disabled=repondu||vueMethode||partie.jokers===0;
+  boutonJoker.textContent="Utiliser un joker ("+partie.jokers+")";
+  for(const [i,coupe] of coupes.entries()){
+    coupe.classList.toggle("gagnee",gagnees[i]);
+    coupe.querySelector(".etat-coupe").textContent=gagnees[i]?" gagnée":" à gagner";
+  }
+  const etoiles=suivi().etoiles;
+  $("etoiles").hidden=!gagnees[2];
+  $("etoiles").classList.toggle("gagnee",etoiles>0);
+  $("texteEtoiles").textContent=etoiles>0?motEtoile(etoiles):"Étoile d’or\u00A0: 10 de suite en Défi";
+}
+function noterJour(){
+  const d=new Date();
+  const jour=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  if(partie.dernierJour!==jour){partie.dernierJour=jour;partie.jours++;partie.justesDuJour=0;}
+}
+// Carte surprise : une découverte du carnet, de préférence liée au thème de la question.
+// Espaces insécables : pas de « ! », de « € » ou de « 000 » seul en début de ligne.
+const typo=t=>t.replace(/ ([:;!?»])/g,"\u202F$1").replace(/« /g,"«\u202F").replace(/(\d) (?=\d{3}\b)/g,"$1\u202F").replace(/(\d) (?=(°C|€|%|mm|cm|dm|km|m|g|kg|L|ans|jours|fois|millions|milliards)\b|[€%]|°C)/g,"$1\u00A0");
+function carteSurprise(){
+  const inedites=SURPRISES.filter(x=>!partie.carnet.includes(x.id));
+  const pool=inedites.length?inedites:SURPRISES;
+  const duTheme=pool.filter(x=>x.themes?.includes(themeQuestion));
+  const candidates=duTheme.length&&Math.random()<0.7?duTheme:pool;
+  const x=candidates[Math.floor(Math.random()*candidates.length)];
+  const neuve=!partie.carnet.includes(x.id);
+  if(neuve) partie.carnet.push(x.id);
+  const complet=neuve&&partie.carnet.length===SURPRISES.length;
+  const note=complet?"Bravo, ton carnet est complet !":neuve?`Nouvelle découverte pour ton carnet : ${partie.carnet.length} / ${SURPRISES.length}`:"Déjà dans ton carnet.";
+  return `<div class="surprise" data-type="${x.type}"><div class="titre-surprise"><span aria-hidden="true">🎁</span> Surprise · ${titresSurprise[x.type]}</div><p>${typo(x.texte)}</p>${x.reponse?`<details><summary>Voir la réponse</summary><p>${typo(x.reponse)}</p></details>`:""}<div class="note-carnet">${note}</div></div>`;
+}
+function resultatJuste(msgTheme=""){
+  const s=suivi();
+  const niveau=s.niveau;
+  const gain=vueMethode?0:pointsParNiveau[niveau];
+  const seuilBonus=secondesBonusParNiveau[niveau]+(CONFIG.themes.find(t=>t.id===themeQuestion)?.bonus||0);
+  const duree=Date.now()-partie.questionOuverte.depuis;
+  const bonus=gain>0&&partie.bonusRapide&&duree>=0&&duree<=seuilBonus*1000;
+  partie.justes++;
+  partie.points+=gain+(bonus?pointsBonus:0);
+  s.erreursSuite=0;
+  let recompense=false, celebration=false, rattrape=false, surpriseOfferte=false;
+  const extras=[];
+  partie.justesDuJour++;
+  if(partie.justesDuJour===objectifDuJour){
+    extras.push(`<div class="palier"><span aria-hidden="true">🎯</span> Objectif du jour atteint : ${objectifDuJour} bonnes réponses aujourd’hui ! Voici une surprise.</div>`);
+    recompense=true;surpriseOfferte=true;
+  }
+  if(!vueMethode){
+    if(s.aRattraper>0){s.serie=s.aRattraper;s.rattrapageFait=true;rattrape=true;}
+    else if(s.serie===0) s.recordAnnonce=false; // nouvelle série : un seul « Nouveau record » possible
+    s.serie++;
+    partie.perseverance++;
+  }
+  s.aRattraper=0;
+  let texte='<span class="juste">Bien joué, c’est juste !</span>';
+  if(vueMethode){
+    texte+=" Tu as réussi avec la méthode. Essaie la suivante sans aide."+(msgTheme?" "+msgTheme:"");
+  } else {
+    texte+=' <span class="gain">+'+gain+' points</span>';
+    if(bonus) texte+=' <span class="gain">+'+pointsBonus+' rapidité</span>';
+    if(msgTheme) texte+=" "+msgTheme;
+    if(rattrape){extras.push(`<div class="palier">Rattrapage réussi : ta série reprend à ${s.serie}.</div>`);recompense=true;}
+    const nouveauRecord=s.serie>s.record;
+    const ancienRecord=s.record;
+    if(nouveauRecord) s.record=s.serie;
+    if(partie.perseverance>=justesPourJoker){
+      partie.perseverance=0;
+      if(partie.jokers<jokersMaxPerseverance){
+        partie.jokers++;
+        extras.push(`<div class="palier">${justesPourJoker} bonnes réponses de plus : tu gagnes un joker de persévérance.</div>`);
+        recompense=true;
+      }
+    }
+    if(s.serie%taillePalier!==0){
+      if(nouveauRecord&&ancienRecord>=2&&!rattrape&&!s.recordAnnonce){
+        extras.push(`<div class="palier">Nouveau record dans ce thème : ${s.serie} de suite ! Continue pour l’allonger.</div>`);
+        recompense=true;s.recordAnnonce=true;
+      }
+      if(s.serie+1===objectif()) extras.push('<div class="palier-proche"><b>Encore une bonne réponse sans aide pour atteindre l’objectif.</b></div>');
+    } else {
+      recompense=true;
+      s.rattrapageFait=false;
+      if(nouveauRecord) s.recordAnnonce=true; // le palier fête déjà cette série
+      const coupeNouvelle=!s.coupes[niveau];
+      s.coupes[niveau]=true;
+      // Après la coupe Or : une étoile d'or à 10, 15, 20… de suite au niveau Défi.
+      const etoile=!coupeNouvelle&&niveau===nomsNiveaux.length-1&&s.serie>taillePalier;
+      if(etoile) s.etoiles++;
+      const jokerGagne=coupeNouvelle||etoile&&partie.jokers<jokersMaxEtoiles;
+      if(jokerGagne) partie.jokers++;
+      const serieAtteinte=s.serie;
+      let suite;
+      if(niveau<nomsNiveaux.length-1){
+        s.niveau++;
+        s.serie=0;
+        suite="Prochain niveau "+nomsNiveaux[s.niveau]+".";
+      } else {
+        suite=(coupeNouvelle?"Prochain défi\u00A0: une étoile d’or à ":"Prochaine étoile d’or\u00A0: ")+objectif()+" de suite.";
+      }
+      if(jokerGagne) suite="Tu gagnes un joker. "+suite;
+      else if(etoile) suite=`Tu as déjà ${partie.jokers} jokers. `+suite;
+      animer($("progression"),[{opacity:.64},{opacity:1}],330);
+      if(etoile){
+        celebration=true;surpriseOfferte=true;
+        extras.push(`<div class="palier celebration-coupe celebration-etoile" data-coupe-gagnee="Or">
+    <span class="coupe-animee" aria-hidden="true">⭐</span>
+    <div><strong>Étoile d’or gagnée&#8239;!</strong><span class="suite-coupe">Thème « ${libelles[partie.mode]} ». ${serieAtteinte} bonnes réponses de suite sans aide au niveau Défi. Tu as ${motEtoile(s.etoiles)} dans ce thème. ${suite} Une surprise t’attend dessous.</span></div>
+  </div>`);
+      }
+      else if(!coupeNouvelle) extras.push(`<div class="palier">${serieAtteinte} bonnes réponses de suite sans aide ! ${suite}</div>`);
+      else {
+        celebration=true;
+        const nom=nomsCoupes[niveau];
+        extras.push(`<div class="palier celebration-coupe" data-coupe-gagnee="${nom}">
+    <span class="coupe-animee" aria-hidden="true">🏆</span>
+    <div><strong>Coupe ${nom} gagnée&#8239;!</strong><span class="suite-coupe">Thème « ${libelles[partie.mode]} ». ${suite}</span></div>
+  </div>`);
+      }
+    }
+  }
+  texte+=extras.join("");
+  // Surprise : au hasard, et à coup sûr après une longue période sans récompense.
+  if(recompense) partie.secheresse=0; else partie.secheresse++;
+  if(surpriseOfferte||!celebration&&(partie.secheresse>=seuilSurpriseGarantie||Math.random()<chanceSurprise)){
+    texte+=carteSurprise();
+    partie.secheresse=0;
+  }
+  return texte;
+}
+let instantCorrection=0;
+// Saisies de l'élève réécrites sans point des milliers (« 1.000 » → « 1000 »), ou null.
+function sansPointMilliers(){
+  const champs=[...$("question").querySelectorAll('input[data-type="nombre"]')];
+  const cibles=champs.filter(c=>/^[+-]?\d{1,3}(\.\d{3})+$/.test(normaliserSaisie(c.value)));
+  if(!cibles.length) return null;
+  return cibles.map(c=>[c,c.value,normaliserSaisie(c.value).replace(/\./g,"")]);
+}
+// Valeur approchée (à l'unité du dernier chiffre près) d'une réponse attendue qui n'est pas décimale.
+function estValeurApprochee(){
+  const attendu=courant.essai?.saisie;
+  if(!attendu) return false;
+  return [...$("question").querySelectorAll("input,select")].some((c,i)=>{
+    if(c.dataset.type!=="nombre"||typeof attendu[i]!=="string") return false;
+    const m=normaliserSaisie(c.value).replace(",",".").match(/^[+-]?\d+\.(\d+)$/);
+    const x=parseNombre(c.value), v=parseNombre(attendu[i]);
+    if(!m||!x||!v||qdecimal(v)!==null) return false;
+    const k=10**m[1].length, cible=qnum(v)*k, lu=Math.round(qnum(x)*k);
+    return lu===Math.trunc(cible)||lu===Math.round(cible);
+  });
+}
+function verifier(){
+  if(!courant)return;
+  if(repondu){
+    // Un double appui ou deux Entrée rapides ne doivent pas faire sauter la correction.
+    if(Date.now()-instantCorrection<800) return;
+    nouvelle(true);return;
+  }
+  const erreur=erreurSaisie();
+  if(erreur){
+    const message=document.createElement("span");
+    message.className="faux";message.textContent=erreur;
+    $("retour").replaceChildren(message);
+    return;
+  }
+  let r;
+  try{r=courant.corriger();}catch{r=null;}
+  if(r===null){$("retour").innerHTML='<span class="faux">Vérifie ta saisie : chaque case attend un nombre ou une expression.</span>';return;}
+  if(r.incomplet){$("retour").innerHTML='<span class="faux">'+r.incomplet+'</span>';return;}
+  if(!r.ok){
+    const milliers=sansPointMilliers();
+    if(milliers){
+      milliers.forEach(([c,,v])=>c.value=v);
+      let r2;try{r2=courant.corriger();}catch{r2=null;}
+      milliers.forEach(([c,v])=>c.value=v);
+      if(r2?.ok){
+        $("retour").innerHTML='<span class="faux">En France, le point ne sépare pas les milliers : 1.000 se lit « un ». Écris 1 000 (avec un espace) ou 1000, puis vérifie à nouveau.</span>';
+        return;
+      }
+    }
+    if(!r.msg&&estValeurApprochee()) r.msg="C’est une valeur approchée. La valeur exacte s’écrit avec une fraction.";
+  }
+  repondu=true;
+  instantCorrection=Date.now();
+  noterJour();
+  partie.total++;
+  if(r.ok){
+    $("retour").innerHTML=resultatJuste(r.msg||"");
+  } else {
+    const s=suivi();
+    const ancienne=s.serie;
+    s.serie=0;
+    s.erreursSuite++;
+    s.aRattraper=ancienne>=2&&!s.rattrapageFait?ancienne:0;
+    if(!s.aRattraper) s.rattrapageFait=false; // la série est perdue : la suivante aura droit à son rattrapage
+    partie.secheresse++;
+    partie.reprise=themeQuestion;
+    const suite=s.aRattraper
+      ?`<div class="aide-passage rattrapage"><b>Rattrapage :</b> la prochaine question est du même type. Réussis-la sans aide et ta série reprend à ${ancienne+1}.</div>`
+      :'<div class="aide-passage">La prochaine question sera du même type.</div>';
+    const redescendre=s.erreursSuite>=3&&s.niveau>0
+      ?`<div class="redescendre">Ce niveau résiste ? Entraîne-toi un moment au niveau ${nomsNiveaux[s.niveau-1]}, puis reviens. Tes coupes restent gagnées. <button type="button" id="bRedescendre">Passer au niveau ${nomsNiveaux[s.niveau-1]}</button></div>`:"";
+    $("retour").innerHTML='<span class="faux">À reprendre.</span> '+(r.msg||pistes[themeQuestion])+`<div class="ligne-reponse"><b>Réponse attendue</b> ${courant.reponse}</div>`+suite+redescendre;
+    montrerMethode();
+  }
+  terminerQuestion();
+}
+function terminerQuestion(){
+  repondu=true;
+  partie.questionOuverte=null;
+  $("question").querySelectorAll("input,select,button").forEach(e=>e.disabled=true);
+  $("bValider").textContent="Question suivante";
+  $("bNouveau").hidden=true;
+  $("aidePassage").hidden=true;
+  $("bValider").focus();
+  $("retour").querySelector(".celebration-coupe")?.scrollIntoView({block:"nearest"});
+  maj();
+  sauvegarderProgression();
+  animer($("retour"),[{opacity:.52,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}],190);
+}
+function montrerMethode(){
+  if(!courant)return;
+  if(!repondu){
+    vueMethode=true;
+    partie.questionOuverte.methode=true;
+    suivi().serie=0;
+    suivi().aRattraper=0;
+    suivi().rattrapageFait=false;
+    maj();
+    sauvegarderProgression();
+  }
+  $("zoneMethode").innerHTML='<div class="methode">'+courant.methode+'</div>';
+}
+function abandonnerQuestion(){
+  const rattrapagePerdu=suivi().aRattraper>0;
+  suivi().aRattraper=0;
+  if(!partie.questionOuverte||suivi().serie===0){
+    if(rattrapagePerdu) suivi().rattrapageFait=false;
+    return rattrapagePerdu;
+  }
+  suivi().serie=0;
+  suivi().rattrapageFait=false;
+  return true;
+}
+function changerTheme(nouveau,placerFocus=true){
+  if(nouveau===partie.mode) return;
+  const interruption=abandonnerQuestion();
+  partie.reprise=null;
+  partie.mode=nouveau;
+  nouvelle(placerFocus);
+  if(interruption) $("retour").textContent="La série du thème précédent repart à zéro.";
+}
+for(const bouton of boutonsTheme) bouton.addEventListener("click",()=>changerTheme(bouton.dataset.mode));
+$("themeMobile").addEventListener("change",()=>changerTheme($("themeMobile").value,false));
+$("niveau").addEventListener("change",()=>{
+  suivi().niveau=Number($("niveau").value);
+  partie.reprise=null;
+  suivi().serie=0;
+  suivi().aRattraper=0;
+  suivi().rattrapageFait=false;
+  suivi().erreursSuite=0;
+  nouvelle();
+});
+$("bonusRapide").addEventListener("change",()=>{
+  partie.bonusRapide=$("bonusRapide").checked;
+  sauvegarderProgression();
+});
+const dialogueRepartir=$("dialogueRepartir");
+$("bRepartir").addEventListener("click",()=>{
+  dialogueRepartir.returnValue="";
+  dialogueRepartir.showModal();
+});
+dialogueRepartir.addEventListener("close",()=>{
+  if(dialogueRepartir.returnValue==="effacer"){
+    const {jours,dernierJour}=partie;
+    Object.assign(partie,progressionInitiale(partie.bonusRapide),{jours,dernierJour});
+    nouvelle();
+    $("retour").textContent="Tu repars de zéro.";
+    $("theme").focus();
+  } else {
+    $("bRepartir").focus();
+  }
+});
+$("bValider").addEventListener("click",verifier);
+$("carnet").addEventListener("toggle",majCarnet);
+$("retour").addEventListener("click",e=>{
+  if(e.target.id!=="bRedescendre"||suivi().niveau===0) return;
+  $("niveau").value=String(suivi().niveau-1);
+  $("niveau").dispatchEvent(new Event("change"));
+  $("retour").textContent="Niveau "+nomsNiveaux[suivi().niveau]+". Tes coupes restent gagnées.";
+});
+$("bMethode").addEventListener("click",montrerMethode);
+$("bJoker").addEventListener("click",()=>{
+  if(!courant||repondu||vueMethode||partie.jokers===0) return;
+  partie.jokers--;
+  instantCorrection=Date.now();
+  const s=suivi();
+  if(s.aRattraper>0){s.serie=s.aRattraper;s.aRattraper=0;s.rattrapageFait=true;}
+  $("retour").innerHTML='<div class="gain">Joker utilisé. Ta série est conservée.</div><div class="ligne-reponse"><b>Réponse</b> '+courant.reponse+'</div>';
+  terminerQuestion();
+  montrerMethode();
+});
+$("bNouveau").addEventListener("click",()=>{
+  const interruption=abandonnerQuestion();
+  nouvelle(true);
+  if(interruption) $("retour").textContent="Tu as passé la question. Une nouvelle série commence.";
+});
+function memoriserSaisie(){
+  if(!partie.questionOuverte) return;
+  partie.questionOuverte.saisie=[...$("question").querySelectorAll("input,select")].map(champ=>champ.value.slice(0,40));
+  sauvegarderProgression();
+}
+$("question").addEventListener("input",e=>{
+  if(e.target.dataset?.type==="expr") apercu(e.target);
+  memoriserSaisie();
+});
+$("question").addEventListener("change",memoriserSaisie);
+// Touches : insérer au curseur sans fermer la saisie
+$("question").addEventListener("pointerdown",e=>{if(e.target.closest(".touche")) e.preventDefault();});
+$("question").addEventListener("click",e=>{
+  const touche=e.target.closest(".touche");
+  if(!touche||touche.disabled) return;
+  const champ=$(touche.dataset.cible);
+  if(!champ||champ.disabled) return;
+  const ins=touche.dataset.ins;
+  const debut=champ.selectionStart??champ.value.length, fin=champ.selectionEnd??champ.value.length;
+  champ.value=champ.value.slice(0,debut)+ins+champ.value.slice(fin);
+  champ.focus();
+  champ.setSelectionRange(debut+ins.length,debut+ins.length);
+  champ.dispatchEvent(new Event("input",{bubbles:true}));
+});
+$("question").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.isComposing&&e.target.matches('input[type="text"]')){
+    e.preventDefault();
+    verifier();
+  }
+});
+if(new URLSearchParams(location.search).has("essai")) window.__applet={tirerQuestion,gens,themes:CONFIG.themes};
+if(partie.questionOuverte){
+  const {mode,niveau,graine,theme}=partie.questionOuverte;
+  try{
+    courant=tirerQuestion(mode,niveau,graine,theme);
+    afficherQuestion();
+  }catch{nouvelle();}
+} else {
+  nouvelle();
+}
+
+</script>
+</body>
+</html>
