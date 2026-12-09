@@ -234,7 +234,7 @@
 <p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes, les étoiles d’or et toutes les 10 bonnes réponses (jusqu’à 3 jokers pour ces deux dernières). Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or et une surprise. Après une erreur, réussis la question suivante sans aide : c’est le rattrapage, ta série reprend (une fois par série). Des surprises arrivent au fil des bonnes réponses. Objectif du jour : 10 bonnes réponses, avec ou sans méthode. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
 <p class="aide">Pour un nombre négatif, utilise la touche − sous la case ou le signe moins du clavier. Un nombre décimal s’écrit avec une virgule : −2,5. La touche Entrée vérifie la réponse.</p>
 
-<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120927</span></footer>
+<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120928</span></footer>
 
 <script>
 "use strict";
@@ -824,7 +824,7 @@ function qSoustraction(niveau=1){
   return {theme:"Soustraire",reponse:nb(res),
     html:`<p class="consigne">Calculer.</p><div class="ligne">${m(src)} = ${champNombre("r1","résultat",{touches:T})}</div>`,
     corriger(){const x=lireNombre("r1");if(!x)return null;if(qeq(x,res))return{ok:true};for(const p of pieges)if(qeq(x,p.v))return{ok:false,msg:p.m};return{ok:false};},
-    methode:`<p>Soustraire un nombre, c’est ajouter son opposé. On obtient une addition : on enchaîne donc les mouvements, flèche après flèche.</p><div class="ligne">${m(src)} = ${m(somme)} = <b>${nb(res)}</b></div>${fleches(qint(0),[a,opp(b)],{titre:`Flèche ${nb(a)}, puis flèche ${nb(opp(b))} : on arrive en ${nb(res)}.`})}`,
+    methode:`<p>Soustraire un nombre, c’est ajouter son opposé. On obtient une addition : on enchaîne donc les mouvements, flèche après flèche.</p><div class="ligne">${m(src)} = ${m(somme)} = <b>${nb(res)}</b></div>${fleches(qint(0),[a,opp(b)],{titre:`Flèche ${nb(a)}, puis flèche ${nb(opp(b))} : on arrive en ${nb(res)}.`})}${regleSomme(a,opp(b),res).replace("Les deux termes","Dans l’addition "+nb(a)+" + "+ecrA(opp(b))+", les deux termes")}`,
     essai:{saisie:[nbtxt(res)],pieges:pieges.filter(p=>!qeq(p.v,res)).map(p=>({saisie:[nbtxt(p.v)]}))}};
 }
 
