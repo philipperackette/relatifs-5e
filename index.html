@@ -234,7 +234,7 @@
 <p class="aide">Tu commences avec un joker. Il donne la réponse et garde ta série. Les réponses justes sans aide rapportent des points. Gagne des jokers avec les coupes, les étoiles d’or et toutes les 10 bonnes réponses (jusqu’à 3 jokers pour ces deux dernières). Après la coupe Or, chaque série de 10, 15, 20… bonnes réponses sans aide au niveau Défi rapporte une étoile d’or et une surprise. Après une erreur, réussis la question suivante sans aide : c’est le rattrapage, ta série reprend (une fois par série). Des surprises arrivent au fil des bonnes réponses. Objectif du jour : 10 bonnes réponses, avec ou sans méthode. Le bonus rapidité est facultatif. Tu as toujours le temps de finir ta question.</p>
 <p class="aide">Pour un nombre négatif, utilise la touche − sous la case ou le signe moins du clavier. Un nombre décimal s’écrit avec une virgule : −2,5. La touche Entrée vérifie la réponse.</p>
 
-<footer class="aide"><span id="version">Version du 9 décembre 2026 · 2026120928</span></footer>
+<footer class="aide"><span id="version">Version du 10 décembre 2026 · 2026121002</span></footer>
 
 <script>
 "use strict";
@@ -535,11 +535,20 @@ function analyseReduite(a){
 }
 // Produit d'un nombre (différent de 1) par une parenthèse contenant une somme
 function analyseFactorisee(a){
-  if(a.k!=="prod"||a.facteurs.length!==2||a.facteurs.some(f=>f.op==="/")) return null;
-  const [f1,f2]=a.facteurs.map(f=>f.e);
-  const [nombre,par]=f1.k==="num"?[f1,f2]:[f2,f1];
-  if(nombre.k!=="num"||par.k!=="par"||par.e.k!=="somme") return null;
-  return {k:nombre.q,interieur:par.e};
+  const signe=a.k==="neg"?-1:1;
+  const produit=signe<0?a.e:a;
+  if(produit.k!=="prod"||produit.facteurs.length!==2||produit.facteurs.some(f=>f.op==="/")) return null;
+  const coefficient=facteur=>{
+    const terme=facteur.k==="par"?facteur.e:facteur;
+    if(terme.k==="num") return terme.q;
+    if(terme.k==="neg"&&terme.e.k==="num") return Q(-terme.e.q.n,terme.e.q.d);
+    return null;
+  };
+  const [f1,f2]=produit.facteurs.map(f=>f.e);
+  const premier=coefficient(f1);
+  const nombre=premier||coefficient(f2), par=premier?f2:f1;
+  if(!nombre||par.k!=="par"||par.e.k!=="somme") return null;
+  return {k:Q(signe*nombre.n,nombre.d),interieur:par.e};
 }
 
 // ---------- affichage ----------
@@ -622,6 +631,7 @@ function erreurSaisie(){
     if(!texte) return "Complète toutes les cases.";
     if(champ.dataset.type==="expr"){const m=messageExpr(texte);if(m) return m;}
     else if(champ.dataset.type==="liste"){if(parseListe(texte)===null) return "Écris des nombres entiers séparés par des virgules ou des points-virgules, par exemple 1 ; 2 ; 4.";}
+    else if(champ.dataset.type==="listerel"){if(parseListeRel(texte)===null) return "Écris les nombres séparés par des points-virgules, par exemple −3 ; 1 ; 4.";}
     else if(parseNombre(texte)===null) return messageNombre(texte);
   }
   return null;
@@ -632,8 +642,20 @@ function parseListe(texte){
   if(!morceaux.length||morceaux.some(m=>!/^\d+$/.test(m))) return null;
   return morceaux.map(Number);
 }
+// Liste de nombres relatifs : « −3 ; 1 ; 4 » (le point-virgule sépare, la virgule reste décimale)
+function parseListeRel(texte){
+  const t=String(texte).replace(/^\s*[{(\[]|[})\]]\s*$/g,"").replace(/\bet\b/g,";");
+  const morceaux=t.split(/[;]+|\s{2,}|\s(?=[−–-]?\d)/).map(x=>x.trim()).filter(Boolean);
+  if(!morceaux.length) return null;
+  const v=morceaux.map(parseNombre);
+  return v.some(x=>x===null)?null:v;
+}
+function champListeRel(id,label){
+  return `<span class="saisie saisie-liste"><input type="text" inputmode="text" autocomplete="off" id="${id}" data-type="listerel" aria-label="${label}" placeholder="ex. −3 ; 1 ; 4"><span class="clavier" aria-label="Touches"><button type="button" class="touche" data-cible="${id}" data-ins="−" aria-label="Insérer le signe moins">−</button><button type="button" class="touche" data-cible="${id}" data-ins=" ; " aria-label="Insérer un point-virgule">;</button></span></span>`;
+}
 function champListe(id,label){
-  return `<span class="saisie saisie-liste"><input type="text" inputmode="decimal" autocomplete="off" id="${id}" data-type="liste" aria-label="${label}" placeholder="ex. 1 ; 2 ; 4"></span>`;
+  return `<span class="saisie saisie-liste"><input type="text" inputmode="numeric" autocomplete="off" id="${id}" data-type="liste" aria-label="${label}" placeholder="ex. 1 ; 2 ; 4">
+    <span class="clavier" aria-label="Touches"><button type="button" class="touche" data-cible="${id}" data-ins=" ; " aria-label="Insérer un point-virgule">;</button></span></span>`;
 }
 function champFraction(idn,idd,precision=""){
   return `<span class="fr"><span>${champNombre(idn,"numérateur"+precision)}</span><span>${champNombre(idd,"dénominateur"+precision)}</span></span>`;
@@ -991,7 +1013,7 @@ const secondesBonusParNiveau=CONFIG.secondesBonus||[30,45,60];
 const pointsBonus=5;
 const taillePalier=5;
 
-function tirerQuestion(mode,niveau,graine,themeImpose=null){
+function tirerQuestion(mode,niveau,graine,themeImpose=null,sousType=null){
   const hasardHabituel=hasard;
   hasard=()=>{
     graine=(Math.imul(graine,1664525)+1013904223)>>>0;
@@ -999,7 +1021,7 @@ function tirerQuestion(mode,niveau,graine,themeImpose=null){
   };
   try {
     themeQuestion=themeImpose&&Object.hasOwn(gens,themeImpose)?themeImpose:mode==="melange"?choix(Object.keys(gens)):mode;
-    return gens[themeQuestion](niveau);
+    return gens[themeQuestion](niveau,sousType);
   } finally {
     hasard=hasardHabituel;
   }
@@ -1022,9 +1044,22 @@ const seuilSurpriseGarantie=6, chanceSurprise=1/6, jokersMaxPerseverance=3, just
 const libelles=Object.fromEntries([["melange","Tout mélanger"],...CONFIG.themes.map(t=>[t.id,t.libelle])]);
 function progressionInitiale(bonusRapide=false){
   return {
-    points:0,justes:0,total:0,jokers:1,bonusRapide,mode:"melange",questionOuverte:null,reprise:null,
+    points:0,justes:0,total:0,jokers:1,bonusRapide,mode:"melange",questionOuverte:null,correctionOuverte:null,reprise:null,
     carnet:[],perseverance:0,secheresse:0,jours:0,dernierJour:"",justesDuJour:0,
     themes:Object.fromEntries(["melange",...Object.keys(gens)].map(nom=>[nom,{niveau:0,serie:0,coupes:[false,false,false],record:0,aRattraper:0,rattrapageFait:false,erreursSuite:0,etoiles:0,recordAnnonce:false}]))
+  };
+}
+const sousTypeValide=valeur=>typeof valeur==="string"&&/^[a-z-]{1,40}$/.test(valeur)?valeur:null;
+function lireQuestionSauvegardee(question,mode){
+  if(question?.revision!==CONFIG.revision||question.mode!==mode||!Number.isInteger(question.niveau)||!nomsNiveaux[question.niveau]
+      ||!Number.isInteger(question.graine)||question.graine<0||question.graine>=2**32
+      ||!Number.isSafeInteger(question.depuis)||question.depuis<=0) return null;
+  return {
+    revision:CONFIG.revision,mode,niveau:question.niveau,graine:question.graine,
+    depuis:question.depuis,methode:question.methode===true,
+    theme:typeof question.theme==="string"&&Object.hasOwn(gens,question.theme)?question.theme:null,
+    sousType:sousTypeValide(question.sousType),
+    saisie:Array.isArray(question.saisie)?question.saisie.slice(0,6):[]
   };
 }
 function ouvrirProgression(){
@@ -1034,7 +1069,11 @@ function ouvrirProgression(){
     if(!sauvegarde) return initial;
     initial.bonusRapide=sauvegarde.bonusRapide===true;
     if(typeof sauvegarde.mode==="string"&&Object.hasOwn(initial.themes,sauvegarde.mode)) initial.mode=sauvegarde.mode;
-    if(typeof sauvegarde.reprise==="string"&&Object.hasOwn(gens,sauvegarde.reprise)) initial.reprise=sauvegarde.reprise;
+    const repriseSauvegardee=sauvegarde.reprise;
+    const themeReprise=typeof repriseSauvegardee==="string"?repriseSauvegardee:repriseSauvegardee?.theme;
+    if(typeof themeReprise==="string"&&Object.hasOwn(gens,themeReprise)){
+      initial.reprise={theme:themeReprise,sousType:sousTypeValide(repriseSauvegardee?.sousType)};
+    }
     for(const champ of ["points","justes","total","jokers","perseverance","secheresse","jours","justesDuJour"]){
       if(Number.isSafeInteger(sauvegarde[champ])&&sauvegarde[champ]>=0) initial[champ]=sauvegarde[champ];
     }
@@ -1054,22 +1093,19 @@ function ouvrirProgression(){
       suivi.record=Math.max(suivi.record,suivi.serie);
       if(suivi.serie>0) suivi.aRattraper=0;
     }
-    const question=sauvegarde.questionOuverte;
+    const question=lireQuestionSauvegardee(sauvegarde.questionOuverte,initial.mode);
     const progression=initial.themes[initial.mode];
-    if(question?.revision===CONFIG.revision&&question.mode===initial.mode&&question.niveau===progression.niveau
-        &&Number.isInteger(question.graine)&&question.graine>=0&&question.graine<2**32
-        &&Number.isSafeInteger(question.depuis)&&question.depuis>0){
-      initial.questionOuverte={
-        revision:CONFIG.revision,mode:question.mode,niveau:question.niveau,graine:question.graine,
-        depuis:question.depuis,methode:question.methode===true,
-        theme:typeof question.theme==="string"&&Object.hasOwn(gens,question.theme)?question.theme:null,
-        saisie:Array.isArray(question.saisie)?question.saisie.slice(0,6):[]
-      };
-      if(initial.questionOuverte.methode){progression.serie=0;progression.aRattraper=0;}
-    } else if(question) {
-      // Une question d'une version antérieure ne peut pas être retrouvée.
-      progression.serie=0;
-      progression.aRattraper=0;
+    if(question?.niveau===progression.niveau){
+      initial.questionOuverte=question;
+      if(question.methode){progression.serie=0;progression.aRattraper=0;}
+    } else if(sauvegarde.questionOuverte){
+      // Le tirage peut avoir changé avec la version. Les résultats acquis restent valides.
+      initial.reprise=null;
+    }
+    const correction=sauvegarde.correctionOuverte;
+    const corrigee=lireQuestionSauvegardee(correction?.question,initial.mode);
+    if(!initial.questionOuverte&&corrigee&&["juste","faux","joker"].includes(correction.etat)){
+      initial.correctionOuverte={etat:correction.etat,question:corrigee};
     }
   } catch {
     // Certains navigateurs ou aperçus locaux désactivent le stockage.
@@ -1094,28 +1130,32 @@ function animer(element,images,duree){
 function nouvelle(placerFocus=false){
   const {mode}=partie;
   const niveau=suivi().niveau;
-  const theme=partie.reprise&&(mode==="melange"||mode===partie.reprise)?partie.reprise:null;
+  const reprise=partie.reprise;
+  const theme=reprise&&(mode==="melange"||mode===reprise.theme)?reprise.theme:null;
+  const sousType=theme?reprise.sousType:null;
   partie.reprise=null;
+  partie.correctionOuverte=null;
   let graine;
   for(let essai=0;essai<6;essai++){
     graine=Math.floor(Math.random()*2**32);
-    courant=tirerQuestion(mode,niveau,graine,theme);
+    courant=tirerQuestion(mode,niveau,graine,theme,sousType);
     if(!recentes.includes(courant.html)) break;
   }
-  partie.questionOuverte={revision:CONFIG.revision,mode,niveau,graine,theme,depuis:Date.now(),methode:false,saisie:[]};
+  partie.questionOuverte={revision:CONFIG.revision,mode,niveau,graine,theme,sousType,depuis:Date.now(),methode:false,saisie:[]};
   afficherQuestion(placerFocus);
 }
-function afficherQuestion(placerFocus=false){
-  const {methode,saisie}=partie.questionOuverte;
+function afficherQuestion(placerFocus=false,question=partie.questionOuverte){
+  const {methode,saisie}=question;
   repondu=false;
   vueMethode=methode;
   recentes.push(courant.html);
   if(recentes.length>6) recentes.shift();
   $("theme").textContent=courant.theme;
-  if(partie.questionOuverte.theme){
+  if(question.theme){
     const note=document.createElement("span");
     note.className="semblable";
-    note.textContent=" · question semblable pour appliquer la méthode";
+    note.textContent=question.sousType&&courant.sousType===question.sousType
+      ?" · question semblable pour appliquer la méthode":" · question du même thème";
     $("theme").append(note);
   }
   $("question").innerHTML=courant.html;
@@ -1319,7 +1359,7 @@ function sansPointMilliers(){
   if(!cibles.length) return null;
   return cibles.map(c=>[c,c.value,normaliserSaisie(c.value).replace(/\./g,"")]);
 }
-// Valeur approchée (à l'unité du dernier chiffre près) d'une réponse attendue qui n'est pas décimale.
+// Repère une approximation quand l'écriture exacte dépasse la précision de l'affichage.
 function estValeurApprochee(){
   const attendu=courant.essai?.saisie;
   if(!attendu) return false;
@@ -1361,7 +1401,7 @@ function verifier(){
         return;
       }
     }
-    if(!r.msg&&estValeurApprochee()) r.msg="C’est une valeur approchée. La valeur exacte s’écrit avec une fraction.";
+
   }
   repondu=true;
   instantCorrection=Date.now();
@@ -1377,29 +1417,53 @@ function verifier(){
     s.aRattraper=ancienne>=2&&!s.rattrapageFait?ancienne:0;
     if(!s.aRattraper) s.rattrapageFait=false; // la série est perdue : la suivante aura droit à son rattrapage
     partie.secheresse++;
-    partie.reprise=themeQuestion;
-    const suite=s.aRattraper
-      ?`<div class="aide-passage rattrapage"><b>Rattrapage :</b> la prochaine question est du même type. Réussis-la sans aide et ta série reprend à ${ancienne+1}.</div>`
-      :'<div class="aide-passage">La prochaine question sera du même type.</div>';
-    const redescendre=s.erreursSuite>=3&&s.niveau>0
-      ?`<div class="redescendre">Ce niveau résiste ? Entraîne-toi un moment au niveau ${nomsNiveaux[s.niveau-1]}, puis reviens. Tes coupes restent gagnées. <button type="button" id="bRedescendre">Passer au niveau ${nomsNiveaux[s.niveau-1]}</button></div>`:"";
-    $("retour").innerHTML='<span class="faux">À reprendre.</span> '+(r.msg||pistes[themeQuestion])+`<div class="ligne-reponse"><b>Réponse attendue</b> ${courant.reponse}</div>`+suite+redescendre;
-    montrerMethode();
+    partie.reprise={theme:themeQuestion,sousType:courant.sousType||null};
+    afficherRetourErreur(messageErreur(r));
   }
-  terminerQuestion();
+  terminerQuestion(r.ok?"juste":"faux");
 }
-function terminerQuestion(){
+function messageErreur(r){
+  if(r?.msg) return r.msg;
+  if(estValeurApprochee()) return "C’est une valeur approchée. Donne la valeur exacte.";
+  return pistes[themeQuestion];
+}
+function afficherRetourErreur(message){
+  const s=suivi();
+  const type=partie.reprise?.sousType?"du même type":"du même thème";
+  const suite=s.aRattraper
+    ?`<div class="aide-passage rattrapage"><b>Rattrapage :</b> la prochaine question est ${type}. Réussis-la sans aide et ta série reprend à ${s.aRattraper+1}.</div>`
+    :`<div class="aide-passage">La prochaine question sera ${type}.</div>`;
+  const redescendre=s.erreursSuite>=3&&s.niveau>0
+    ?`<div class="redescendre">Ce niveau résiste ? Entraîne-toi un moment au niveau ${nomsNiveaux[s.niveau-1]}, puis reviens. Tes coupes restent gagnées. <button type="button" id="bRedescendre">Passer au niveau ${nomsNiveaux[s.niveau-1]}</button></div>`:"";
+  $("retour").innerHTML='<span class="faux">À reprendre.</span> '+message+`<div class="ligne-reponse"><b>Réponse attendue</b> ${courant.reponse}</div>`+suite+redescendre;
+}
+function retourJoker(){
+  return `<div class="gain">Joker utilisé. Ta série est conservée.</div><div class="ligne-reponse"><b>Réponse</b> ${courant.reponse}</div>`;
+}
+function verrouillerQuestion(placerFocus=false){
   repondu=true;
-  partie.questionOuverte=null;
   $("question").querySelectorAll("input,select,button").forEach(e=>e.disabled=true);
   $("bValider").textContent="Question suivante";
   $("bNouveau").hidden=true;
   $("aidePassage").hidden=true;
-  $("bValider").focus();
-  $("retour").querySelector(".celebration-coupe")?.scrollIntoView({block:"nearest"});
+  if(placerFocus) $("bValider").focus();
   maj();
+}
+function terminerQuestion(etat){
+  const question={...partie.questionOuverte,saisie:saisieCourante(),methode:vueMethode||etat!=="juste"};
+  partie.correctionOuverte={etat,question};
+  partie.questionOuverte=null;
+  verrouillerQuestion(true);
+  if(question.methode) montrerMethode();
+  $("retour").querySelector(".celebration-coupe")?.scrollIntoView({block:"nearest"});
   sauvegarderProgression();
   animer($("retour"),[{opacity:.52,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}],190);
+}
+function restaurerCorrection({etat}){
+  if(etat==="faux") afficherRetourErreur(messageErreur(courant.corriger()));
+  if(etat==="joker") $("retour").innerHTML=retourJoker();
+  if(etat==="juste") $("retour").innerHTML='<span class="juste">Bien joué, c’est juste !</span>';
+  verrouillerQuestion();
 }
 function montrerMethode(){
   if(!courant)return;
@@ -1410,6 +1474,9 @@ function montrerMethode(){
     suivi().aRattraper=0;
     suivi().rattrapageFait=false;
     maj();
+    sauvegarderProgression();
+  } else if(partie.correctionOuverte&&!partie.correctionOuverte.question.methode){
+    partie.correctionOuverte.question.methode=true;
     sauvegarderProgression();
   }
   $("zoneMethode").innerHTML='<div class="methode">'+courant.methode+'</div>';
@@ -1479,18 +1546,20 @@ $("bJoker").addEventListener("click",()=>{
   instantCorrection=Date.now();
   const s=suivi();
   if(s.aRattraper>0){s.serie=s.aRattraper;s.aRattraper=0;s.rattrapageFait=true;}
-  $("retour").innerHTML='<div class="gain">Joker utilisé. Ta série est conservée.</div><div class="ligne-reponse"><b>Réponse</b> '+courant.reponse+'</div>';
-  terminerQuestion();
-  montrerMethode();
+  $("retour").innerHTML=retourJoker();
+  terminerQuestion("joker");
 });
 $("bNouveau").addEventListener("click",()=>{
   const interruption=abandonnerQuestion();
   nouvelle(true);
   if(interruption) $("retour").textContent="Tu as passé la question. Une nouvelle série commence.";
 });
+function saisieCourante(){
+  return [...$("question").querySelectorAll("input,select")].map(champ=>champ.value.slice(0,40));
+}
 function memoriserSaisie(){
   if(!partie.questionOuverte) return;
-  partie.questionOuverte.saisie=[...$("question").querySelectorAll("input,select")].map(champ=>champ.value.slice(0,40));
+  partie.questionOuverte.saisie=saisieCourante();
   sauvegarderProgression();
 }
 $("question").addEventListener("input",e=>{
@@ -1519,11 +1588,13 @@ $("question").addEventListener("keydown",e=>{
   }
 });
 if(new URLSearchParams(location.search).has("essai")) window.__applet={tirerQuestion,gens,themes:CONFIG.themes};
-if(partie.questionOuverte){
-  const {mode,niveau,graine,theme}=partie.questionOuverte;
+const questionInitiale=partie.correctionOuverte?.question||partie.questionOuverte;
+if(questionInitiale){
+  const {mode,niveau,graine,theme,sousType}=questionInitiale;
   try{
-    courant=tirerQuestion(mode,niveau,graine,theme);
-    afficherQuestion();
+    courant=tirerQuestion(mode,niveau,graine,theme,sousType);
+    afficherQuestion(false,questionInitiale);
+    if(partie.correctionOuverte) restaurerCorrection(partie.correctionOuverte);
   }catch{nouvelle();}
 } else {
   nouvelle();
